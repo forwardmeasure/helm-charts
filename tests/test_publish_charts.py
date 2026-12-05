@@ -17,6 +17,8 @@
 """Exercise release dry-run status and file preservation with the real chart and Helm."""
 
 from pathlib import Path
+import shutil
+import tempfile
 import subprocess
 import unittest
 
@@ -71,9 +73,67 @@ class PublishChartsTest(unittest.TestCase):
         self.assertFalse([path for path in staged if path.startswith("tests/") and "moved into" not in path], staged)
         self.assertEqual(before, self.snapshot())
 
+class PublisherRecoveryTest(unittest.TestCase):
+    def setUp(self):
+        self.outside = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.repo = self.outside / "charts-repo"
+        self.remote = self.outside / "remote.git"
+        self.repo.mkdir()
+        self.run_at(self.outside, "git", "init", "--bare", str(self.remote))
+        self.git("init", "-b", "develop")
+        self.git("config", "user.name", "Publisher test")
+        self.git("config", "user.email", "pn@forwardmeasure.com")
+        self.git("config", "commit.gpgsign", "false")
+        shutil.copy2(ROOT / "publish_charts.sh", self.repo / "publish_charts.sh")
+        for name, version in [("cache", "0.1.8"), ("serving", "0.1.26")]:
+            source = self.repo / "charts" / name / "helm-chart-sources"
+            (source / "templates").mkdir(parents=True)
+            (source / "templates/configmap.yaml").write_text("apiVersion: v1\nkind: ConfigMap\nmetadata: {name: fixture}\n")
+            (source / "Chart.yaml").write_text(
+                f'apiVersion: v2\nname: {name}\nversion: "{version}"\nappVersion: "1.0.0"\n')
+            (source / "values.yaml").write_text("{}\n")
+        (self.repo / "index.yaml").write_text("apiVersion: v1\nentries: {}\n")
+        self.git("add", ".")
+        self.git("commit", "-m", "Fixture")
+        self.git("remote", "add", "origin", str(self.remote))
+        self.git("push", "origin", "develop")
+
+    def run_at(self, directory, *command, check=True):
+        result = subprocess.run(command, cwd=directory, capture_output=True, text=True, timeout=60)
+        if check:
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        return result
+
+    def git(self, *arguments):
+        return self.run_at(self.repo, "git", *arguments)
+
+    def publish(self, check=True):
+        return self.run_at(self.outside, str(self.repo / "publish_charts.sh"), "--no-branch",
+                           "--no-push", "--no-tag", "--chart-name", "cache", "--chart-name",
+                           "serving", check=check)
+
     def test_a_chart_without_tests_stages_none(self):
-        staged = self.staged_in_dry_run("docling-serve-helm-chart")
-        self.assertFalse([path for path in staged if "tests" in path], staged)
+        result = self.run_at(self.outside, str(self.repo / "publish_charts.sh"),
+                             "--chart-name", "cache", "--dry-run")
+        self.assertIn("charts/cache/helm-chart-sources", result.stdout)
+        self.assertNotIn("charts/cache/tests", result.stdout)
+
+    def test_absolute_invocation_resumes_partial_package_and_indexes_both_charts(self):
+        cache = self.repo / "charts/cache"
+        chart = cache / "helm-chart-sources/Chart.yaml"
+        chart.write_text(chart.read_text().replace("0.1.8", "0.1.9"))
+        self.run_at(self.repo, "helm", "package", str(chart.parent), "--destination", str(cache))
+        self.publish()
+        index = (self.repo / "index.yaml").read_text()
+        for name, version in [("cache", "0.1.9"), ("serving", "0.1.27")]:
+            self.assertIn(f"{name}-{version}.tgz", index)
+            self.assertTrue((self.repo / f"charts/{name}/{name}-{version}.tgz").is_file())
+        self.assertFalse((cache / "cache-0.1.10.tgz").exists())
+
+    def test_failed_index_fetch_leaves_versions_and_packages_untouched(self):
+        self.git("remote", "set-url", "origin", str(self.outside / "missing.git"))
+        self.assertNotEqual(0, self.publish(check=False).returncode)
+        self.assertEqual("", self.git("status", "--porcelain").stdout)
 
 
 if __name__ == "__main__":
