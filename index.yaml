@@ -2132,7 +2132,34 @@ entries:
   kserve-model-serving:
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-05T15:40:57.163493032-05:00"
+    created: "2026-12-05T15:54:08.398972763-05:00"
+    description: 'Generic model serving chart for KServe InferenceService deployments.
+      Deploys one or more models per release, each backed by a configurable KServe
+      ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
+      per model family (e.g. granite-serving, gemma-serving, phi-serving) with model-specific
+      resource configuration per entry in the models list.  Integrates with the model-cache
+      chart for GCS-backed model weight storage, with optional manifest verification
+      bypass for fast on-demand scaling. '
+    digest: b889e0711503502e58119ff39ff09117682aaa6e49beb16294614a2b432f4931
+    keywords:
+    - kserve
+    - inference
+    - llm
+    - model-serving
+    - vllm
+    - triton
+    - huggingface
+    maintainers:
+    - email: pn@forwardmeasure.com
+      name: Prashanth Nandavanam
+    name: kserve-model-serving
+    type: application
+    urls:
+    - https://forwardmeasure.github.io/helm-charts/charts/kserve-model-serving-helm-chart/kserve-model-serving-0.1.28.tgz
+    version: 0.1.28
+  - apiVersion: v2
+    appVersion: 1.0.0
+    created: "2026-12-05T15:54:08.39819493-05:00"
     description: 'Generic model serving chart for KServe InferenceService deployments.
       Deploys one or more models per release, each backed by a configurable KServe
       ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
@@ -2159,7 +2186,7 @@ entries:
     version: 0.1.27
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-05T15:40:57.162979398-05:00"
+    created: "2026-12-05T15:54:08.397347905-05:00"
     description: 'Generic model serving chart for KServe InferenceService deployments.
       Deploys one or more models per release, each backed by a configurable KServe
       ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
@@ -2186,7 +2213,7 @@ entries:
     version: 0.1.26
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-05T15:40:57.161948951-05:00"
+    created: "2026-12-05T15:54:08.396767336-05:00"
     description: 'Generic model serving chart for KServe InferenceService deployments.
       Deploys one or more models per release, each backed by a configurable KServe
       ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
@@ -2213,7 +2240,7 @@ entries:
     version: 0.1.25
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-05T15:40:57.16097519-05:00"
+    created: "2026-12-05T15:54:08.39620672-05:00"
     description: 'Generic model serving chart for KServe InferenceService deployments.
       Deploys one or more models per release, each backed by a configurable KServe
       ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
@@ -2240,7 +2267,7 @@ entries:
     version: 0.1.24
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-05T15:40:57.160155231-05:00"
+    created: "2026-12-05T15:54:08.395211777-05:00"
     description: 'Generic model serving chart for KServe InferenceService deployments.
       Deploys one or more models per release, each backed by a configurable KServe
       ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
@@ -2267,7 +2294,7 @@ entries:
     version: 0.1.22
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-05T15:40:57.159224441-05:00"
+    created: "2026-12-05T15:54:08.394622559-05:00"
     description: 'Generic model serving chart for KServe InferenceService deployments.
       Deploys one or more models per release, each backed by a configurable KServe
       ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
@@ -2294,7 +2321,7 @@ entries:
     version: 0.1.21
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-05T15:40:57.158267355-05:00"
+    created: "2026-12-05T15:54:08.393833891-05:00"
     description: 'Generic model serving chart for KServe InferenceService deployments.
       Deploys one or more models per release, each backed by a configurable KServe
       ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
@@ -2956,7 +2983,39 @@ entries:
   model-cache:
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-05T15:40:56.994518332-05:00"
+    created: "2026-12-05T15:54:08.240583791-05:00"
+    description: 'Provisions shared model cache infrastructure for model-serving workloads.  This
+      chart supports multiple usage modes:  1. StorageClass-only mode    Creates only
+      the shared cluster-scoped StorageClass.  2. Producer mode    Creates a workload-specific
+      PersistentVolume and optional    PersistentVolumeClaim and ServiceAccount.  3.
+      Consumer mode    Creates a namespace-scoped PersistentVolumeClaim and optional    ServiceAccount
+      that bind to a pre-existing PersistentVolume.  Cloud backends are configured
+      via storageClass.provisioner and persistentVolume.csi.* — override these in
+      your cloud-specific values file. On GCP this can use the GCS FUSE CSI driver.
+      On AWS use S3 Mountpoint or EFS. On bare metal use NFS or local storage.  This
+      chart never derives PersistentVolume names from release namespace or release
+      name. PersistentVolume names must always be set explicitly. '
+    digest: 73034a46336dc31aaddc27cab458ca16124a7e2c92d2122edd01032a943eb31e
+    keywords:
+    - model-cache
+    - storage
+    - pvc
+    - pv
+    - storageclass
+    - object-storage
+    - model-serving
+    - machine-learning
+    maintainers:
+    - email: pn@forwardmeasure.com
+      name: Prashanth Nandavanam
+    name: model-cache
+    type: application
+    urls:
+    - https://forwardmeasure.github.io/helm-charts/charts/model-cache-helm-chart/model-cache-0.1.10.tgz
+    version: 0.1.10
+  - apiVersion: v2
+    appVersion: 1.0.0
+    created: "2026-12-05T15:54:08.243198347-05:00"
     description: 'Provisions shared model cache infrastructure for model-serving workloads.  This
       chart supports multiple usage modes:  1. StorageClass-only mode    Creates only
       the shared cluster-scoped StorageClass.  2. Producer mode    Creates a workload-specific
@@ -2988,7 +3047,7 @@ entries:
     version: 0.1.9
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-05T15:40:56.994173003-05:00"
+    created: "2026-12-05T15:54:08.242435489-05:00"
     description: 'Provisions shared model cache infrastructure for model-serving workloads.  This
       chart supports multiple usage modes:  1. StorageClass-only mode    Creates only
       the shared cluster-scoped StorageClass.  2. Producer mode    Creates a workload-specific
@@ -3020,7 +3079,7 @@ entries:
     version: 0.1.8
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-05T15:40:56.993543673-05:00"
+    created: "2026-12-05T15:54:08.241889689-05:00"
     description: 'Provisions the shared model cache infrastructure for model-serving
       workloads. Creates a StorageClass, PersistentVolume, PersistentVolumeClaim,
       and ServiceAccount in the release namespace. Designed to be deployed as a dependency
@@ -3048,7 +3107,7 @@ entries:
     version: 0.1.7
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-05T15:40:56.993055544-05:00"
+    created: "2026-12-05T15:54:08.241301116-05:00"
     description: 'Provisions the shared model cache infrastructure for model-serving
       workloads. Creates a StorageClass, PersistentVolume, PersistentVolumeClaim,
       and ServiceAccount in the release namespace. Designed to be deployed as a dependency
@@ -4880,4 +4939,4 @@ entries:
     urls:
     - https://forwardmeasure.github.io/helm-charts/charts/zookeeper-cluster-helm-chart/zookeeper-1.0.1.tgz
     version: 1.0.1
-generated: "2026-12-05T15:40:57.148692329-05:00"
+generated: "2026-12-05T15:54:08.393109565-05:00"
