@@ -11,7 +11,9 @@ spec:
   accessModes:
     - {{ .Values.persistentVolumeClaim.accessMode }}
   storageClassName: {{ .Values.storageClass.name }}
+  {{- if or .Values.persistentVolume.create .Values.persistentVolumeClaim.existingVolumeName }}
   volumeName: {{ include "model-cache.pvcVolumeName" . }}
+  {{- end }}
   resources:
     requests:
       storage: {{ .Values.size }}

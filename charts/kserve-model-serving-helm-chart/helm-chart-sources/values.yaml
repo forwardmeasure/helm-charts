@@ -53,6 +53,8 @@ imagePullSecrets: []
 networkPolicy:
   enabled: false
   ingress: []
+  egressEnabled: false
+  egress: []
 # Example:
 # networkPolicy:
 #   enabled: true
@@ -95,6 +97,28 @@ huggingFace:
 # ------------------------------------------------------------------------------
 externalModelCache: false
 
+# Legacy consumers retain init-container downloading. New language-model
+# releases use prepared artifacts and an independently installed preparation Job.
+modelArtifacts:
+  source: download
+
+modelPreparation:
+  models: []
+  serviceAccountName: ""
+  # Optional legacy cache mounted read-only. A matching immutable Hub snapshot
+  # is copied into the serving cache; it is never repaired or trusted in place.
+  sourceCachePvcName: ""
+  sourceCacheMountPath: /mnt/models/source-cache
+  podAnnotations: {}
+  stagingSizeLimit: 80Gi
+  activeDeadlineSeconds: 14400
+  backoffLimit: 0
+  image: {}                    # defaults to the existing modelDownload.image
+
+gpuScheduling:
+  nodeSelector: {}
+  tolerations: []
+
 modelCache:
   pvcName: model-cache-pvc
   serviceAccountName: model-cache-sa
@@ -127,10 +151,11 @@ modelDownload:
 # ------------------------------------------------------------------------------
 vllmRuntime:
   enabled: true
+  name: kserve-vllmserver
   image:
     repository: vllm/vllm-openai
-    tag: "v0.11.2"
-    digest: "sha256:2c908d5a84ed251b6a17d179f42d06df1aff353007779ac5eecd8a0ea3fe9331"
+    tag: "v0.23.0-cu129"
+    digest: "sha256:dc426b7b77cbc1bd833f97a807c6adac0e2d241d19216149e049f0e776795e5d"
     pullPolicy: IfNotPresent
 
 # ------------------------------------------------------------------------------

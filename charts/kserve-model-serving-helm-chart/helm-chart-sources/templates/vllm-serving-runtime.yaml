@@ -2,7 +2,7 @@
 apiVersion: serving.kserve.io/v1alpha1
 kind: ClusterServingRuntime
 metadata:
-  name: kserve-vllmserver
+  name: {{ .Values.vllmRuntime.name }}
   labels:
     {{- include "kserve-model-serving.labels" . | nindent 4 }}
 spec:
@@ -14,13 +14,8 @@ spec:
       version: "1"
       autoSelect: true
       priority: 1
-    - name: huggingface
-      version: "1"
-      autoSelect: true
-      priority: 3
   protocolVersions:
-    - v2
-    - grpc-v2
+    - v1
   containers:
     - name: kserve-container
       image: {{ include "kserve-model-serving.vllmImageRef" . }}
@@ -31,11 +26,9 @@ spec:
         - vllm.entrypoints.openai.api_server
       args:
         - --port=8080
-        - --model=/mnt/models/cache/{{ "{{" }}.Name{{ "}}" }}
-        - --served-model-name={{ "{{" }}.Name{{ "}}" }}
       env:
         - name: HF_HOME
-          value: /mnt/models/cache
+          value: /tmp/huggingface
       ports:
         - containerPort: 8080
           protocol: TCP
@@ -46,6 +39,13 @@ spec:
         limits:
           cpu: "1"
           memory: 2Gi
+      startupProbe:
+        httpGet:
+          path: /health
+          port: 8080
+        periodSeconds: 10
+        timeoutSeconds: 5
+        failureThreshold: 180
       readinessProbe:
         httpGet:
           path: /health

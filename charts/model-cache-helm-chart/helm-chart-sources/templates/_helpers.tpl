@@ -126,9 +126,7 @@ Validate PersistentVolumeClaim settings.
   {{- if and .Values.persistentVolume.create (empty .Values.persistentVolume.name) }}
     {{- fail "persistentVolume.name must be set when persistentVolume.create is true and persistentVolumeClaim.create is true" }}
   {{- end }}
-  {{- if and (not .Values.persistentVolume.create) (empty .Values.persistentVolumeClaim.existingVolumeName) }}
-    {{- fail "persistentVolumeClaim.existingVolumeName must be set when persistentVolumeClaim.create is true and persistentVolume.create is false" }}
-  {{- end }}
+  {{- /* With no explicit PV or existing volume, the StorageClass dynamically provisions it. */}}
 {{- end }}
 {{- end }}
 

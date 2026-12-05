@@ -51,7 +51,8 @@ persistentVolume:
 # Namespace-scoped.
 #
 # If persistentVolume.create=true, the PVC binds to persistentVolume.name.
-# If persistentVolume.create=false, existingVolumeName must be set explicitly.
+# If persistentVolume.create=false and existingVolumeName is empty, the named
+# StorageClass dynamically provisions the volume.
 # ------------------------------------------------------------------------------
 persistentVolumeClaim:
   create: false

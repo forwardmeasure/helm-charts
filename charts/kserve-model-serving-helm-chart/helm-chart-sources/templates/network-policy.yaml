@@ -18,8 +18,15 @@ spec:
       serving.kserve.io/inferenceservice: {{ .name }}
   policyTypes:
     - Ingress
+    {{- if $.Values.networkPolicy.egressEnabled }}
+    - Egress
+    {{- end }}
   ingress:
     {{- toYaml $.Values.networkPolicy.ingress | nindent 4 }}
+  {{- if $.Values.networkPolicy.egressEnabled }}
+  egress:
+    {{- toYaml $.Values.networkPolicy.egress | nindent 4 }}
+  {{- end }}
 {{- end }}
 {{- end }}
 {{- end }}

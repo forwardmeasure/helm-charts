@@ -10,13 +10,26 @@ metadata:
   name: {{ .name }}
   namespace: {{ $.Release.Namespace }}
   labels:
+    {{- if and (eq .runtime "vllm") (eq $.Values.modelArtifacts.source "prepared") }}
+    networking.knative.dev/visibility: cluster-local
+    {{- end }}
     {{- include "kserve-model-serving.labels" $ | nindent 4 }}
     app.kubernetes.io/component: model-serving
     kserve-model-serving/runtime: {{ .runtime }}
     kserve-model-serving/family: {{ $.Release.Name }}
   annotations:
+    {{- with .credentialFingerprint }}
+    credentials.platform.forwardmeasure.com/model-key: {{ . | quote }}
+    {{- end }}
     serving.kserve.io/deploymentMode: {{ $.Values.deploymentMode | quote }}
     serving.kserve.io/deploymentRevision: {{ $.Chart.Version | quote }}
+    {{- if eq .runtime "vllm" }}
+    forwardmeasure.com/model-repository: {{ .huggingFaceRepo | quote }}
+    forwardmeasure.com/model-revision: {{ .huggingFaceRevision | quote }}
+    {{- with .artifactManifestSha256 }}
+    forwardmeasure.com/model-manifest-sha256: {{ . | quote }}
+    {{- end }}
+    {{- end }}
     {{- with $.Values.podAnnotations }}
     {{- toYaml . | nindent 4 }}
     {{- end }}
@@ -35,11 +48,20 @@ spec:
     minReplicas: {{ .scaling.minReplicas | default 0 }}
     maxReplicas: {{ .scaling.maxReplicas | default 1 }}
     timeout: {{ .scaling.timeoutSeconds | default 1800 }}
-    {{- with .nodeSelector }}
+    {{- if hasKey .scaling "containerConcurrency" }}
+    containerConcurrency: {{ .scaling.containerConcurrency }}
+    {{- end }}
+    {{- $nodeSelector := .nodeSelector | default dict }}
+    {{- $tolerations := .tolerations | default list }}
+    {{- if gt (int (.gpu | default 0)) 0 }}
+    {{- $nodeSelector = mergeOverwrite (deepCopy $.Values.gpuScheduling.nodeSelector) $nodeSelector }}
+    {{- $tolerations = concat $.Values.gpuScheduling.tolerations $tolerations }}
+    {{- end }}
+    {{- with $nodeSelector }}
     nodeSelector:
       {{- toYaml . | nindent 6 }}
     {{- end }}
-    {{- with .tolerations }}
+    {{- with $tolerations }}
     tolerations:
       {{- toYaml . | nindent 6 }}
     {{- end }}
@@ -49,6 +71,18 @@ spec:
       - name: model-cache
         persistentVolumeClaim:
           claimName: {{ include "kserve-model-serving.pvcName" (dict "model" . "Values" $.Values) }}
+      {{- if eq $.Values.modelArtifacts.source "prepared" }}
+      - name: artifact-scripts
+        configMap: {name: {{ include "kserve-model-serving.fullname" $ | trunc 45 | trimSuffix "-" }}-artifacts}
+      {{- end }}
+      {{- if eq .runtime "vllm" }}
+      - name: runtime-scratch
+        emptyDir: {}
+      {{- if or .sharedMemorySize (gt (int (.gpu | default 0)) 1) }}
+      - name: shared-memory
+        emptyDir: {medium: Memory, sizeLimit: {{ .sharedMemorySize | default "2Gi" | quote }}}
+      {{- end }}
+      {{- end }}
       {{- end }}
       {{- with .additionalVolumes }}
       {{- toYaml . | nindent 6 }}
@@ -56,6 +90,28 @@ spec:
     {{- end }}
     {{- if $.Values.externalModelCache }}
     initContainers:
+      {{- if eq $.Values.modelArtifacts.source "prepared" }}
+      - name: verify-model-artifact
+        image: {{ include "kserve-model-serving.downloadImage" (dict "model" . "Values" $.Values) }}
+        command: [python3, -B, /scripts/model-artifacts.py]
+        args:
+          - verify
+          - --repo
+          - {{ .huggingFaceRepo | quote }}
+          - --revision
+          - {{ .huggingFaceRevision | quote }}
+          - --cache
+          - {{ $.Values.modelCache.mountPath | quote }}
+          - --expected
+          - {{ .artifactManifestSha256 | quote }}
+        env:
+          - {name: HF_HUB_OFFLINE, value: "1"}
+        resources:
+          {{- toYaml $.Values.modelDownload.resources | nindent 10 }}
+        volumeMounts:
+          - {name: model-cache, mountPath: {{ $.Values.modelCache.mountPath | quote }}, readOnly: true}
+          - {name: artifact-scripts, mountPath: /scripts, readOnly: true}
+      {{- else }}
       - name: download-models
         image: {{ include "kserve-model-serving.downloadImage" (dict "model" . "Values" $.Values) }}
         imagePullPolicy: {{ $.Values.modelDownload.image.pullPolicy }}
@@ -83,6 +139,7 @@ spec:
         volumeMounts:
           - name: model-cache
             mountPath: {{ $.Values.modelCache.mountPath }}
+      {{- end }}
     {{- end }}
     {{- if eq .runtime "kserve-custom" }}
     containers:
@@ -159,7 +216,26 @@ spec:
     model:
       modelFormat:
         name: {{ .runtime }}
-      runtime: {{ if eq .runtime "vllm" }}kserve-vllmserver{{ else if eq .runtime "huggingface" }}kserve-huggingfaceserver{{ else if eq .runtime "triton" }}kserve-tritonserver{{ else }}{{ .runtime }}{{ end }}
+      runtime: {{ if eq .runtime "vllm" }}{{ $.Values.vllmRuntime.name }}{{ else if eq .runtime "huggingface" }}kserve-huggingfaceserver{{ else if eq .runtime "triton" }}kserve-tritonserver{{ else }}{{ .runtime }}{{ end }}
+      {{- if and (eq .runtime "vllm") .vllmImage }}
+      image: {{ include "kserve-model-serving.customImageRef" .vllmImage }}
+      {{- end }}
+      {{- with .containerSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .startupProbe }}
+      startupProbe:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .readinessProbe }}
+      readinessProbe:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .livenessProbe }}
+      livenessProbe:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       {{- if $.Values.externalModelCache }}
       {{- else }}
       storageUri: "hf://{{ .huggingFaceRepo }}:{{ .huggingFaceRevision }}"
@@ -178,13 +254,31 @@ spec:
           nvidia.com/gpu: {{ .gpu | quote }}
           {{- end }}
       args:
-        {{- if $.Values.externalModelCache }}
+        {{- if eq .runtime "vllm" }}
+        - --model={{ if $.Values.externalModelCache }}{{ $.Values.modelCache.mountPath }}/{{ include "kserve-model-serving.modelSubdir" . }}{{ else }}/mnt/models{{ end }}
+        - --served-model-name={{ .name }}
+        {{- else if $.Values.externalModelCache }}
         - --model_id={{ $.Values.modelCache.mountPath }}/{{ include "kserve-model-serving.modelSubdir" . }}
         {{- end }}
         {{- with .args }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
       env:
+        {{- if eq .runtime "vllm" }}
+        {{- with .apiKey }}
+        {{- if .secretName }}
+        - name: VLLM_API_KEY
+          valueFrom:
+            secretKeyRef: {name: {{ .secretName | quote }}, key: {{ .secretKey | quote }}}
+        {{- end }}
+        {{- end }}
+        {{- if eq $.Values.modelArtifacts.source "prepared" }}
+        - {name: HF_HUB_OFFLINE, value: "1"}
+        - {name: TRANSFORMERS_OFFLINE, value: "1"}
+        - {name: VLLM_NO_USAGE_STATS, value: "1"}
+        - {name: DO_NOT_TRACK, value: "1"}
+        {{- end }}
+        {{- end }}
         {{- if $.Values.huggingFace.token.secretName }}
         - name: HUGGING_FACE_HUB_TOKEN
           valueFrom:
@@ -193,16 +287,27 @@ spec:
               key: {{ $.Values.huggingFace.token.secretKey }}
         {{- end }}
         {{- range $key, $val := .env }}
+        {{- if not (and (eq $.Values.modelArtifacts.source "prepared") (has $key (list "HF_HUB_OFFLINE" "TRANSFORMERS_OFFLINE" "VLLM_NO_USAGE_STATS" "DO_NOT_TRACK"))) }}
         - name: {{ $key }}
           value: {{ $val | quote }}
+        {{- end }}
         {{- end }}
       {{- if $.Values.externalModelCache }}
       volumeMounts:
         - name: model-cache
           mountPath: {{ $.Values.modelCache.mountPath }}
-          {{- if or (eq $.Values.deploymentMode "Serverless") ($.Values.modelCache.readOnlyForServing) }}
+          {{- if or (eq $.Values.modelArtifacts.source "prepared") (eq $.Values.deploymentMode "Serverless") ($.Values.modelCache.readOnlyForServing) }}
           readOnly: true
           {{- end }}
+        {{- if eq .runtime "vllm" }}
+        - {name: runtime-scratch, mountPath: /tmp}
+        {{- if or .sharedMemorySize (gt (int (.gpu | default 0)) 1) }}
+        - {name: shared-memory, mountPath: /dev/shm}
+        {{- end }}
+        {{- end }}
+        {{- with .additionalVolumeMounts }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
       {{- end }}
     {{- end }}
 {{- end }}
