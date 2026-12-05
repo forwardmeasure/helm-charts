@@ -3,6 +3,7 @@ set -euo pipefail
 
 # === CONFIG ===
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+cd "$SCRIPT_DIR"
 
 # === DEFAULTS ===
 DO_TAG=true
@@ -109,7 +110,7 @@ moved_chart_tests() {
     if [[ ! -e "${SCRIPT_DIR}/${path}" && -e "${SCRIPT_DIR}/charts/${chart}/tests/$(basename "$path")" ]]; then
       printf '%s\n' "$path"
     fi
-  done < <(cd "$SCRIPT_DIR" && git ls-files --cached -- 'tests/*')
+  done < <(git ls-files --cached -- 'tests/*')
 }
 
 # The chart's images and tests (and any test moved into the chart, as its removal), for the
@@ -138,6 +139,11 @@ append_unique_staged_path() {
   STAGED_PATHS+=("$path")
 }
 
+# Chart name and version are top-level single-word scalars.
+chart_field() {
+  awk -v field="$1:" '$1 == field && /^[^[:space:]]/ { print $2 }' | xargs
+}
+
 release_chart() {
   local CHART_NAME="$1"
 
@@ -159,7 +165,7 @@ release_chart() {
   fi
 
   local CURRENT_VERSION
-  CURRENT_VERSION=$(grep '^version:' "$CHART_FILE" | awk '{print $2}' | tr -d '"' | tr -d '\r\n' | xargs)
+  CURRENT_VERSION=$(chart_field version < "$CHART_FILE")
   if [[ -z "$CURRENT_VERSION" ]]; then
     echo "❌ Could not extract version from Chart.yaml for chart '$CHART_NAME'"
     exit 1
@@ -175,8 +181,26 @@ release_chart() {
       echo "❌ Failed to parse semantic version from $CURRENT_VERSION for chart '$CHART_NAME'"
       exit 1
     fi
-    PATCH=$((PATCH + 1))
-    NEW_VERSION="${MAJOR}.${MINOR}.${PATCH}"
+    NEW_VERSION="${MAJOR}.${MINOR}.$((PATCH + 1))"
+
+    # A failed invocation may already have bumped the working Chart.yaml and
+    # created its untracked archive. Repackage that pending patch on retry.
+    local chart_path="charts/${CHART_NAME}/helm-chart-sources/Chart.yaml"
+    local package_name pending_path previous_version
+    package_name=$(chart_field name < "$CHART_FILE")
+    pending_path="charts/${CHART_NAME}/${package_name}-${CURRENT_VERSION}.tgz"
+    if [[ -f "$pending_path" ]] && ! git ls-files --error-unmatch -- "$pending_path" >/dev/null 2>&1 &&
+       git cat-file -e "HEAD:${chart_path}" 2>/dev/null; then
+      previous_version=$(git show "HEAD:${chart_path}" | chart_field version)
+      if [[ "$previous_version" == "${MAJOR}.${MINOR}.$((PATCH - 1))" ]]; then
+        if ! $DRY_RUN && git cat-file -e "FETCH_HEAD:${pending_path}" 2>/dev/null; then
+          echo "❌ [$CHART_NAME] $pending_path already exists on $BASE_BRANCH. Sync the release before retrying." >&2
+          exit 1
+        fi
+        NEW_VERSION="$CURRENT_VERSION"
+        echo "↻ [$CHART_NAME] Resuming packaged version $NEW_VERSION."
+      fi
+    fi
   fi
 
   local IMAGE_TAG=""
@@ -232,26 +256,14 @@ release_chart() {
   echo "📦 [$CHART_NAME] Packaging Helm chart version ${NEW_VERSION}..."
   helm package "$CHART_SOURCE_DIR" --destination "$CHART_PACKAGE_DIR" >/dev/null
 
-  echo "⬇️ [$CHART_NAME] Fetching latest index.yaml from ${BASE_BRANCH}..."
-  git fetch origin "$BASE_BRANCH" >/dev/null
-  TMP_INDEX=$(mktemp)
-  # The first chart of a run starts from the released index; each later one adds to the index the
-  # chart before it wrote, or only the run's last chart would stay listed.
-  if [[ -n "${RUN_INDEX_STARTED:-}" ]]; then
-    cp "${SCRIPT_DIR}/index.yaml" "$TMP_INDEX"
-  else
-    git show "origin/${BASE_BRANCH}:index.yaml" > "$TMP_INDEX" || touch "$TMP_INDEX"
-    RUN_INDEX_STARTED=true
-  fi
-
   echo "🧾 [$CHART_NAME] Merging chart into root-level index.yaml..."
-  helm repo index "$CHART_PACKAGE_DIR" \
-    --url "$CHART_REPO_URL" \
-    --merge "$TMP_INDEX" >/dev/null
-
+  local merge_args=()
+  if [[ -s "$TMP_INDEX" ]]; then
+    merge_args=(--merge "$TMP_INDEX")
+  fi
+  helm repo index "$CHART_PACKAGE_DIR" --url "$CHART_REPO_URL" "${merge_args[@]}" >/dev/null
   mv "${CHART_PACKAGE_DIR}/index.yaml" "${SCRIPT_DIR}/index.yaml"
-  rm -f "$TMP_INDEX"
-  TMP_INDEX=""
+  cp "${SCRIPT_DIR}/index.yaml" "$TMP_INDEX"
 
   append_unique_staged_path "index.yaml"
   append_unique_staged_path "charts/${CHART_NAME}/helm-chart-sources"
@@ -295,6 +307,16 @@ stage_release_files() {
   fi
 }
 
+# Fetch once, before changing any chart. Subsequent charts extend this same index.
+if ! $DRY_RUN; then
+  echo "⬇️ Fetching latest index.yaml from ${BASE_BRANCH}..."
+  git fetch origin "$BASE_BRANCH" >/dev/null
+  TMP_INDEX=$(mktemp)
+  if [[ -n "$(git ls-tree --name-only FETCH_HEAD -- index.yaml)" ]]; then
+    git show FETCH_HEAD:index.yaml > "$TMP_INDEX"
+  fi
+fi
+
 # === Process charts ===
 for chart in "${CHART_NAMES[@]}"; do
   release_chart "$chart"
@@ -324,7 +346,6 @@ COMMIT_MSG=${COMMIT_MSG:-"Release charts: ${CHART_NAMES[*]}"}
 RELEASE_BRANCH="release/charts/$(date +%Y%m%d%H%M%S)"
 
 # === Git commit and push ===
-cd "$SCRIPT_DIR"
 echo "📂 Staging only files pertaining to the named charts..."
 stage_release_files
 
