@@ -27,6 +27,7 @@ import sys
 import tempfile
 import unittest
 from types import SimpleNamespace
+from unittest import mock
 
 import yaml
 
@@ -64,6 +65,23 @@ def render(configuration, success=True):
     if result.returncode:
         raise AssertionError(result.stderr)
     return [doc for doc in yaml.safe_load_all(result.stdout) if doc]
+
+
+class QualificationControlTest(unittest.TestCase):
+    def test_only_a_verified_external_connection_supplies_the_control_address(self):
+        import runpy
+        import ssl
+        probe = runpy.run_path(str(CHART / "files/model-probe.py"))
+        with mock.patch("socket.create_connection") as connect, mock.patch("ssl.create_default_context") as tls:
+            verified_socket = tls.return_value.wrap_socket.return_value.__enter__.return_value
+            verified_socket.getpeername.return_value = ("1.1.1.1", 443)
+            self.assertEqual({"host": "huggingface.co", "address": "1.1.1.1"}, probe["external_tls_peer"]())
+            connect.assert_called_once_with(("huggingface.co", 443), timeout=5)
+            tls.return_value.wrap_socket.assert_called_once_with(
+                connect.return_value.__enter__.return_value, server_hostname="huggingface.co")
+            tls.return_value.wrap_socket.side_effect = ssl.SSLCertVerificationError("untrusted certificate")
+            with self.assertRaises(ssl.SSLCertVerificationError):
+                probe["external_tls_peer"]()
 
 
 def resource(docs, kind):

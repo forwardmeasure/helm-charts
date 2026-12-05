@@ -23,11 +23,22 @@ written as contract-test artifacts; no tenant documents or prompts are used.
 
 import json
 import os
+import socket
+import ssl
 from pathlib import Path
 import time
 import urllib.error
 import urllib.request
 
+
+
+def external_tls_peer():
+    # Establish an authenticated, reachable peer outside the predictor policy.
+    # The predictor tests this same IP, so a DNS outage cannot look like isolation.
+    host = "huggingface.co"
+    with socket.create_connection((host, 443), timeout=5) as connection:
+        with ssl.create_default_context().wrap_socket(connection, server_hostname=host) as peer:
+            return {"host": host, "address": peer.getpeername()[0]}
 
 
 def raw_record(response):
@@ -124,6 +135,7 @@ def main():
         assert chunks and any(chunk.choices and chunk.choices[0].finish_reason for chunk in chunks), "Incomplete stream"
     output = json.dumps(records, sort_keys=True)
     print(output, flush=True)
+    print(json.dumps({"egressControl": external_tls_peer()}), flush=True)
     if os.environ.get("MODEL_PROBE_REPORT_DIR"):
         directory = Path(os.environ["MODEL_PROBE_REPORT_DIR"])
         (directory / "responses.json").write_text(output)
