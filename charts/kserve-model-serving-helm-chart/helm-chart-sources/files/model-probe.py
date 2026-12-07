@@ -16,17 +16,17 @@
 
 """Synthetic remote qualification using the generated models in vLLM's OpenAI SDK.
 
-Run inside a client namespace using the already-qualified serving image. Credentials
-are injected through Secret references, never printed. Only synthetic responses are
-written as contract-test artifacts; no tenant documents or prompts are used.
+Run inside a client namespace from the platform's model-probe image. Credentials are
+injected through Secret references, never printed. Only synthetic responses are printed,
+for the platform's checker to validate; no tenant documents or prompts are used. Agent reply schemas
+are not tried here: each agent's publisher proves its real request (governed prompt,
+profile settings and reply schema) in an AgentOS prompt trial before approval.
 """
 
 import json
 import os
 import socket
 import ssl
-from pathlib import Path
-import time
 import urllib.error
 import urllib.request
 
@@ -50,7 +50,6 @@ def main():
     from openai import AuthenticationError, BadRequestError, OpenAI
     records = []
     selected = json.loads(os.environ["MODEL_PROBE_TARGETS"])
-    reply_schemas = json.loads(os.environ["MODEL_PROBE_REPLY_SCHEMAS"])
     for index, target in enumerate(selected):
         client = OpenAI(base_url=target["baseUrl"], api_key=os.environ["MODEL_KEY_" + str(index)], timeout=300)
         model = target["name"]
@@ -85,28 +84,6 @@ def main():
             # Preserve the actual server body, including omitted fields. SDK
             # model_dump fills defaults and would hide a missing required field.
             records.append({"model": model, "case": case, **raw_record(raw_reply)})
-        for agent, definition in reply_schemas.items():
-            started = time.monotonic()
-            system = ("Extract the entities and activities from the input document. Return document_id probe-doc and all required arrays."
-                      if agent == "indexical" else
-                      "The proposed activity has no matching options. Return outcome new, option_id null, and a short rationale.")
-            input_document = ({"document_id": "probe-doc", "pages": [{"page": 1, "text": "Alice met Bob in London."}], "ner_mentions": []}
-                              if agent == "indexical" else {"activity": "synthetic meeting", "options": []})
-            try:
-                result = client.chat.completions.with_raw_response.create(
-                    model=model, max_tokens=2048, temperature=0,
-                    messages=[{"role": "system", "content": system},
-                              {"role": "user", "content": json.dumps(input_document)}],
-                    response_format={"type": "json_schema", "json_schema": {
-                        "name": agent + "_reply", "strict": True, "schema": definition["schema"]}})
-            except BadRequestError as error:
-                records.append({"model": model, "case": "schema-" + agent, "replySchemaSha256": definition["sha256"],
-                                "firstSchemaRequestSeconds": time.monotonic() - started,
-                                "refusal": {"status": error.status_code, "reason": str(error)}})
-            else:
-                records.append({"model": model, "case": "schema-" + agent, "replySchemaSha256": definition["sha256"],
-                                "firstSchemaRequestSeconds": time.monotonic() - started,
-                                **raw_record(result)})
         # Calibrate with real reported token usage; do not assume different
         # tokenizers count the same repeated text identically.
         context = target["contextLimit"]
@@ -136,23 +113,12 @@ def main():
     output = json.dumps(records, sort_keys=True)
     print(output, flush=True)
     print(json.dumps({"egressControl": external_tls_peer()}), flush=True)
-    if os.environ.get("MODEL_PROBE_REPORT_DIR"):
-        directory = Path(os.environ["MODEL_PROBE_REPORT_DIR"])
-        (directory / "responses.json").write_text(output)
-        (directory / "agent-schemas.json").write_text(json.dumps(reply_schemas, sort_keys=True))
 
 
 if __name__ == "__main__":
-    succeeded = False
     try:
         main()
-        succeeded = True
     finally:
-        if os.environ.get("MODEL_PROBE_REPORT_DIR"):
-            directory = Path(os.environ["MODEL_PROBE_REPORT_DIR"])
-            marker = directory / "probe.status.tmp"
-            marker.write_text("ok" if succeeded else "failed")
-            marker.replace(directory / "probe.status")
         # Classic Istio sidecars otherwise keep completed Jobs running indefinitely.
         # Native-sidecar clusters do not need this; failure here must not hide the probe result.
         try:
