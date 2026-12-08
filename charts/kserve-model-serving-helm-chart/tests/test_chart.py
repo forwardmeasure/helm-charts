@@ -215,6 +215,10 @@ class ChartTest(unittest.TestCase):
         self.assertFalse(any(doc["kind"] == "InferenceService" for doc in docs))
         job = resource(docs, "Job")
         self.assertNotIn("helm.sh/hook", job["metadata"].get("annotations", {}))
+        # No clock on a download (owner: no limits on valid work); a failed run is retried from
+        # the immutable snapshot, as often as the value says.
+        self.assertNotIn("activeDeadlineSeconds", job["spec"])
+        self.assertEqual(10, job["spec"]["backoffLimit"])
         container = job["spec"]["template"]["spec"]["containers"][0]
         self.assertEqual(IMAGE, container["image"])
         self.assertIn("prepare", container["args"])

@@ -60,8 +60,7 @@ metadata:
     app.kubernetes.io/component: model-preparation
     forwardmeasure.com/model: {{ .name | quote }}
 spec:
-  backoffLimit: {{ $.Values.modelPreparation.backoffLimit }}
-  activeDeadlineSeconds: {{ $.Values.modelPreparation.activeDeadlineSeconds }}
+  backoffLimit: {{ $.Values.modelPreparation.backoffLimit | int }}
   template:
     metadata:
       labels:
