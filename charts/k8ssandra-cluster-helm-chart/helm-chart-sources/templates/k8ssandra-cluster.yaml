@@ -19,6 +19,10 @@ spec:
       - metadata:
           name: {{ $dc.name }}
         size: {{ $dc.size }}
+        {{- if $.Values.cassandra.memberClientServices.enabled }}
+        perNodeConfigMapRef:
+          name: {{ printf "%s-%s-cql" ($.Values.cassandra.clusterName | default $.Values.name) $dc.name }}
+        {{- end }}
         softPodAntiAffinity: {{ $dc.softPodAntiAffinity | default $.Values.cassandra.defaults.softPodAntiAffinity | default false }}
 
         storageConfig:

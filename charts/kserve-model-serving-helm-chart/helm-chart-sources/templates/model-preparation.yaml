@@ -60,6 +60,12 @@ metadata:
     app.kubernetes.io/component: model-preparation
     forwardmeasure.com/model: {{ .name | quote }}
 spec:
+  {{- /* A whole number of retries, 0 included; anything else fails, never silently changes (Codex
+  re-review, 7 December 2026, row 9: a typo became 0, 1.5 became 1). */}}
+  {{- $retries := $.Values.modelPreparation.backoffLimit }}
+  {{- if not (and (or (kindIs "float64" $retries) (kindIs "int" $retries) (kindIs "int64" $retries)) (eq (float64 $retries) (floor $retries)) (ge (float64 $retries) 0.0)) }}
+  {{- fail (printf "modelPreparation.backoffLimit must be a whole number of retries, 0 or more; it is %v" $retries) }}
+  {{- end }}
   backoffLimit: {{ $.Values.modelPreparation.backoffLimit | int }}
   template:
     metadata:
