@@ -111,10 +111,8 @@ modelPreparation:
   sourceCacheMountPath: /mnt/models/source-cache
   podAnnotations: {}
   stagingSizeLimit: 80Gi
-  # How often the preparation Job runs again after it fails (a download or the copy into the
-  # serving cache failing): a whole number of at least 0, 10 by default (the platform's
-  # dependency-retry default). It has no deadline: a large model's download takes as long as it
-  # takes; a person stops it. Each run starts again from the immutable snapshot.
+  # No deadline: a download of valid weights takes as long as it takes. A failed pod (a dependency
+  # down) is retried this many times.
   backoffLimit: 10
   image: {}                    # defaults to the existing modelDownload.image
 

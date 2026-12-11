@@ -229,6 +229,35 @@ class ChartTest(unittest.TestCase):
         self.assertEqual(["leases"], resource(docs, "Role")["rules"][0]["resources"])
         self.assertFalse(any("configmaps" in rule["resources"] for rule in resource(docs, "Role")["rules"]))
 
+    def test_preparation_has_no_deadline_and_retries_ten_times_unless_overridden(self):
+        # A download of valid weights takes as long as it takes: no clock on valid work. A pod that
+        # fails (a dependency down) is retried, ten times unless the operator says otherwise (Codex
+        # review, 7 December 2026, row 13).
+        configuration = values()
+        model = configuration.pop("models")[0]
+        configuration["modelArtifacts"]["source"] = "download"
+        configuration["modelPreparation"] = {"models": [model], "serviceAccountName": "preparer"}
+        job = resource(render(configuration), "Job")
+        self.assertNotIn("activeDeadlineSeconds", job["spec"])
+        self.assertEqual(10, job["spec"]["backoffLimit"])
+        configuration["modelPreparation"]["backoffLimit"] = 3
+        self.assertEqual(3, resource(render(configuration), "Job")["spec"]["backoffLimit"])
+        # An intentional zero is kept (Codex re-review, 7 December 2026, row 9).
+        configuration["modelPreparation"]["backoffLimit"] = 0
+        self.assertEqual(0, resource(render(configuration), "Job")["spec"]["backoffLimit"])
+
+    def test_a_retry_count_that_is_not_a_whole_number_fails_the_render(self):
+        # A typo became 0 and 1.5 became 1: retries silently changed (Codex re-review, 7 December
+        # 2026, row 9). Each is refused, naming the setting.
+        configuration = values()
+        model = configuration.pop("models")[0]
+        configuration["modelArtifacts"]["source"] = "download"
+        for limit in ("invalid", 1.5, -1, "", "10"):
+            with self.subTest(limit=limit):
+                configuration["modelPreparation"] = {"models": [model], "serviceAccountName": "preparer",
+                                                     "backoffLimit": limit}
+                self.assertIn("modelPreparation.backoffLimit", render(configuration, success=False))
+
 
 class ArtifactTest(unittest.TestCase):
     def test_manifest_command_reports_content_identity_without_cluster_writes(self):

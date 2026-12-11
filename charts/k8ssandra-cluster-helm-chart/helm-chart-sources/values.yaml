@@ -34,6 +34,11 @@ cassandra:
       heapInitialSize: 2Gi
       heapMaxSize: 2Gi
 
+  # Stable CQL addresses for clients that keep a connection pool per Cassandra member.
+  memberClientServices:
+    enabled: false
+    port: 9042
+
   rackTemplate:
     namePrefix: rack
     startAt: 1

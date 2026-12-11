@@ -1,0 +1,44 @@
+{{- if .Values.cassandra.memberClientServices.enabled }}
+{{- /* The operator exposes targetPort native on 9042; Cassandra advertises that port in peers_v2. */}}
+{{- if ne (int .Values.cassandra.memberClientServices.port) 9042 }}
+{{- fail "memberClientServices.port must match the operator's native CQL port (9042)" }}
+{{- end }}
+{{- $cluster := .Values.cassandra.clusterName | default .Values.name }}
+{{- range $dc := .Values.cassandra.datacenters }}
+{{- $members := list }}
+{{- $racks := (include "k8ssandra.renderGeneratedRacks" (dict "dc" $dc "root" $) | fromYaml).racks }}
+{{- range $i, $rack := $racks }}
+{{- $count := div (int $dc.size) (len $racks) }}
+{{- if lt $i (int (mod (int $dc.size) (len $racks))) }}{{ $count = add1 $count }}{{ end }}
+{{- range $ordinal := until (int $count) }}
+{{- $members = append $members (printf "%s-%s-%s-sts-%d" $cluster $dc.name $rack.name $ordinal) }}
+{{- end }}
+{{- end }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ printf "%s-%s-cql" $cluster $dc.name }}
+data:
+  {{- range $pod := $members }}
+  {{ $pod }}_cassandra.yaml: |
+    broadcast_rpc_address: {{ $pod }}-cql.{{ $.Release.Namespace }}.svc
+  {{- end }}
+{{- range $pod := $members }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $pod }}-cql
+spec:
+  type: ClusterIP
+  selector:
+    statefulset.kubernetes.io/pod-name: {{ $pod }}
+  ports:
+    - name: native
+      port: {{ $.Values.cassandra.memberClientServices.port }}
+      targetPort: native
+      protocol: TCP
+{{- end }}
+{{- end }}
+{{- end }}

@@ -1176,7 +1176,17 @@ entries:
   k8ssandra-cluster:
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-11-05T14:23:29.52337097-05:00"
+    created: "2026-12-10T20:03:16.056903723-05:00"
+    description: K8ssandraCluster instance for the k8ssandra-operator
+    digest: 23e5e65676bd672627b93614d1531f0917883bf9ce2ed89ac648135330cddc8e
+    name: k8ssandra-cluster
+    type: application
+    urls:
+    - https://forwardmeasure.github.io/helm-charts/charts/k8ssandra-cluster-helm-chart/k8ssandra-cluster-0.1.9.tgz
+    version: 0.1.9
+  - apiVersion: v2
+    appVersion: 1.0.0
+    created: "2026-12-10T20:03:16.056493293-05:00"
     description: K8ssandraCluster instance for the k8ssandra-operator
     digest: e46644293f1f86bde22d7436c2810226925c85739274020e3ce48639214d6f86
     name: k8ssandra-cluster
@@ -1186,7 +1196,7 @@ entries:
     version: 0.1.8
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-11-05T14:23:29.522396213-05:00"
+    created: "2026-12-10T20:03:16.056139227-05:00"
     description: K8ssandraCluster instance for the k8ssandra-operator
     digest: 729a331455c8d8a0fbf4e610a404e829092d89cc0964008a1bb58af99e66be81
     name: k8ssandra-cluster
@@ -1196,7 +1206,7 @@ entries:
     version: 0.1.7
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-11-05T14:23:29.521021886-05:00"
+    created: "2026-12-10T20:03:16.055791072-05:00"
     description: K8ssandraCluster instance for the k8ssandra-operator
     digest: e9200655c6a871de098c5c77f5df9fa6837ef8b6d8e839503a472f82bf1ecd21
     name: k8ssandra-cluster
@@ -4961,4 +4971,4 @@ entries:
     urls:
     - https://forwardmeasure.github.io/helm-charts/charts/zookeeper-cluster-helm-chart/zookeeper-1.0.1.tgz
     version: 1.0.1
-generated: "2026-12-07T19:25:43.949549163-05:00"
+generated: "2026-12-10T20:03:16.055228566-05:00"
