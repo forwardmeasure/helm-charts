@@ -967,6 +967,36 @@ Usage: include "java-microservice.mainContainer" (dict "service" . "root" $)
       value: {{ $bodyIdleTimeout | toString | quote }}
     {{- end }}
     {{- $dependencyRetry := ($root.Values.dependencyRetry | default (dict)) }}
+    {{- if hasKey $dependencyRetry "httpPool" }}
+    {{- $pool := get $dependencyRetry "httpPool" }}
+    {{- if not (kindIs "map" $pool) }}
+    {{- fail "dependencyRetry.httpPool must define maxTotal and maxPerRoute" }}
+    {{- end }}
+    {{- $env := $svc.env | default (dict) }}
+    {{- $total := $pool.maxTotal }}
+    {{- $route := $pool.maxPerRoute }}
+    {{- if hasKey $env "FORWARDMEASURE_HTTP_POOL_MANAGED" }}
+    {{- fail "FORWARDMEASURE_HTTP_POOL_MANAGED is set by dependencyRetry.httpPool" }}
+    {{- end }}
+    {{- if hasKey $env "FORWARDMEASURE_HTTP_POOL_MAX_TOTAL" }}{{ $total = get $env "FORWARDMEASURE_HTTP_POOL_MAX_TOTAL" }}{{ end }}
+    {{- if hasKey $env "FORWARDMEASURE_HTTP_POOL_MAX_PER_ROUTE" }}{{ $route = get $env "FORWARDMEASURE_HTTP_POOL_MAX_PER_ROUTE" }}{{ end }}
+    {{- range $key, $value := dict "maxTotal" $total "maxPerRoute" $route }}
+    {{- $raw := toString $value }}
+    {{- if or (not (regexMatch "^[1-9][0-9]*$" $raw)) (gt (len $raw) 10) (gt (int64 $raw) 2147483647) }}
+    {{- fail (printf "dependencyRetry.httpPool.%s must be a positive Java integer" $key) }}
+    {{- end }}
+    {{- end }}
+    {{- if gt (int64 $route) (int64 $total) }}
+    {{- fail "dependencyRetry.httpPool.maxPerRoute must not exceed maxTotal" }}
+    {{- end }}
+    - {name: FORWARDMEASURE_HTTP_POOL_MANAGED, value: "true"}
+    {{- if not (hasKey $env "FORWARDMEASURE_HTTP_POOL_MAX_TOTAL") }}
+    - {name: FORWARDMEASURE_HTTP_POOL_MAX_TOTAL, value: {{ $total | quote }}}
+    {{- end }}
+    {{- if not (hasKey $env "FORWARDMEASURE_HTTP_POOL_MAX_PER_ROUTE") }}
+    - {name: FORWARDMEASURE_HTTP_POOL_MAX_PER_ROUTE, value: {{ $route | quote }}}
+    {{- end }}
+    {{- end }}
     {{- range $key, $variable := dict "attempts" "FORWARDMEASURE_DEPENDENCY_RETRY_ATTEMPTS" "initialBackoff" "FORWARDMEASURE_DEPENDENCY_RETRY_INITIAL_BACKOFF" "maximumBackoff" "FORWARDMEASURE_DEPENDENCY_RETRY_MAXIMUM_BACKOFF" "multiplier" "FORWARDMEASURE_DEPENDENCY_RETRY_MULTIPLIER" "jitter" "FORWARDMEASURE_DEPENDENCY_RETRY_JITTER" "connectTimeout" "FORWARDMEASURE_DEPENDENCY_RETRY_CONNECT_TIMEOUT" }}
     {{- $value := index $dependencyRetry $key }}
     {{- if and (or $value (eq (toString $value) "0")) (not (hasKey ($svc.env | default (dict)) $variable)) }}

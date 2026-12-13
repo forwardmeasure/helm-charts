@@ -216,6 +216,26 @@ from .Values.dependencyRetry: only the keys set (a 0 renders), empty = the docum
 */}}
 {{- define "openworkflow-workflow-bundle.dependencyRetryEnv" -}}
 {{- $retry := (.Values.dependencyRetry | default (dict)) }}
+{{- if hasKey $retry "httpPool" }}
+{{- $pool := get $retry "httpPool" }}
+{{- if not (kindIs "map" $pool) }}
+{{- fail "dependencyRetry.httpPool must define maxTotal and maxPerRoute" }}
+{{- end }}
+{{- $total := $pool.maxTotal }}
+{{- $route := $pool.maxPerRoute }}
+{{- range $key, $value := dict "maxTotal" $total "maxPerRoute" $route }}
+{{- $raw := toString $value }}
+{{- if or (not (regexMatch "^[1-9][0-9]*$" $raw)) (gt (len $raw) 10) (gt (int64 $raw) 2147483647) }}
+{{- fail (printf "dependencyRetry.httpPool.%s must be a positive Java integer" $key) }}
+{{- end }}
+{{- end }}
+{{- if gt (int64 $route) (int64 $total) }}
+{{- fail "dependencyRetry.httpPool.maxPerRoute must not exceed maxTotal" }}
+{{- end }}
+- {name: FORWARDMEASURE_HTTP_POOL_MANAGED, value: "true"}
+- {name: FORWARDMEASURE_HTTP_POOL_MAX_TOTAL, value: {{ $total | quote }}}
+- {name: FORWARDMEASURE_HTTP_POOL_MAX_PER_ROUTE, value: {{ $route | quote }}}
+{{- end }}
 {{- range $key, $variable := dict "attempts" "FORWARDMEASURE_DEPENDENCY_RETRY_ATTEMPTS" "initialBackoff" "FORWARDMEASURE_DEPENDENCY_RETRY_INITIAL_BACKOFF" "maximumBackoff" "FORWARDMEASURE_DEPENDENCY_RETRY_MAXIMUM_BACKOFF" "multiplier" "FORWARDMEASURE_DEPENDENCY_RETRY_MULTIPLIER" "jitter" "FORWARDMEASURE_DEPENDENCY_RETRY_JITTER" "connectTimeout" "FORWARDMEASURE_DEPENDENCY_RETRY_CONNECT_TIMEOUT" }}
 {{- $value := index $retry $key }}
 {{- if or $value (eq (toString $value) "0") }}

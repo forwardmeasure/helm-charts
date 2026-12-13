@@ -177,6 +177,8 @@ serviceAccount:
 # The platform's dependency-retry setting for this chart's Jobs (FORWARDMEASURE_DEPENDENCY_RETRY_*:
 # attempts, initialBackoff, maximumBackoff, multiplier, jitter, connectTimeout); the release passes
 # the shared platform.dependencyRetry. Empty: the documented defaults.
+# platform.dependencyRetry.httpPool supplies maxTotal and maxPerRoute together.
+# Without this map, standalone installations retain the Apache client defaults.
 dependencyRetry: {}
 
 # How often each of this chart's Jobs (publish, upload, credential rulesets) runs again after it

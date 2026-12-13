@@ -63,6 +63,8 @@ http:
 # the platform's shared platform.dependencyRetry here, with its own overrides.
 # attempts is also the backoffLimit of every deploymentMode: job and cronJob Job
 # whose service sets no job.backoffLimit (10 when unset).
+# platform.dependencyRetry.httpPool supplies maxTotal and maxPerRoute together.
+# Without this map, standalone installations retain the Apache client defaults.
 dependencyRetry:
   attempts: ""
   initialBackoff: ""
