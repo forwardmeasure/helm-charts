@@ -122,6 +122,25 @@ def env(job):
     return {entry["name"]: entry.get("value") for entry in container["env"]}
 
 
+class HttpConnectionPool(unittest.TestCase):
+    def test_settings_reach_workflow_and_upload_jobs(self):
+        for source in (WORKFLOWS, CONTRACTS):
+            configured = values(source, dependencyRetry={"httpPool": {"maxTotal": 19, "maxPerRoute": 7}})
+            rendered = jobs(render(configured))
+            self.assertTrue(rendered)
+            for job in rendered.values():
+                variables = env(job)
+                self.assertEqual("true", variables["FORWARDMEASURE_HTTP_POOL_MANAGED"])
+                self.assertEqual("19", variables["FORWARDMEASURE_HTTP_POOL_MAX_TOTAL"])
+                self.assertEqual("7", variables["FORWARDMEASURE_HTTP_POOL_MAX_PER_ROUTE"])
+
+    def test_incomplete_or_invalid_pairs_cannot_be_deployed(self):
+        for pool in ({"maxTotal": 5}, {"maxPerRoute": 1}, {"maxTotal": 1, "maxPerRoute": 2},
+                     {"maxTotal": 2147483648, "maxPerRoute": 1}, {"maxTotal": "1.5", "maxPerRoute": 1}):
+            result = render(values(WORKFLOWS, dependencyRetry={"httpPool": pool}), success=False)
+            self.assertIn("dependencyRetry.httpPool", result)
+
+
 class Refusals(unittest.TestCase):
     def test_an_undeclared_alias_fails_to_render(self):
         error = render(values(WORKFLOWS, contractBundles={}), success=False)
