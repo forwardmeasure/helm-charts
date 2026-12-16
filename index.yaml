@@ -517,7 +517,26 @@ entries:
   geocoding:
   - apiVersion: v2
     appVersion: 5.3.2
-    created: "2026-12-15T20:59:25.840955784-05:00"
+    created: "2026-12-15T21:24:59.730765525-05:00"
+    description: Helm chart for deploying Nominatim, Libpostal, and optional PostGIS.
+    digest: a26347738502554ed60bc1afbf0104fa2ad73a73a3a9a2e426f30136c748a79f
+    keywords:
+    - geocoding
+    - nominatim
+    - libpostal
+    - postgis
+    - postgres
+    maintainers:
+    - email: pn@forwardmeasure.com
+      name: Prashanth Nandavanam
+    name: geocoding
+    type: application
+    urls:
+    - https://forwardmeasure.github.io/helm-charts/charts/geocoding-helm-chart/geocoding-0.0.15.tgz
+    version: 0.0.15
+  - apiVersion: v2
+    appVersion: 5.3.2
+    created: "2026-12-15T21:24:59.730016226-05:00"
     description: Helm chart for deploying Nominatim, Libpostal, and optional PostGIS.
     digest: 62b3d36fa2a713e772c00528fe6779d4f321b15cb5d93a0678a2acada0d4352a
     keywords:
@@ -536,7 +555,7 @@ entries:
     version: 0.0.14
   - apiVersion: v2
     appVersion: 5.3.2
-    created: "2026-12-15T20:59:25.840122671-05:00"
+    created: "2026-12-15T21:24:59.729241165-05:00"
     description: Helm chart for deploying Nominatim, Libpostal, and optional PostGIS.
     digest: 9961930d721be90e2b6d4659b4cb1a000b9fd5250cbf05ca1ab4c3e7d24bbc20
     keywords:
@@ -555,7 +574,7 @@ entries:
     version: 0.0.13
   - apiVersion: v2
     appVersion: 5.3.2
-    created: "2026-12-15T20:59:25.839282081-05:00"
+    created: "2026-12-15T21:24:59.728407217-05:00"
     description: Helm chart for deploying Nominatim, Libpostal, and optional PostGIS.
     digest: 1f06e9ce089b452146c52a052fa718a771937dd2bc776e156b75d2e94b52f26e
     keywords:
@@ -574,7 +593,7 @@ entries:
     version: 0.0.12
   - apiVersion: v2
     appVersion: 5.3.2
-    created: "2026-12-15T20:59:25.838466788-05:00"
+    created: "2026-12-15T21:24:59.726775048-05:00"
     description: Helm chart for deploying Nominatim, Libpostal, and optional PostGIS.
     digest: 816d8a8fee6151348b6d5a6efa32c86058964ae62e63aff43c5bf03b7e551711
     keywords:
@@ -593,7 +612,7 @@ entries:
     version: 0.0.11
   - apiVersion: v2
     appVersion: 5.3.2
-    created: "2026-12-15T20:59:25.837674996-05:00"
+    created: "2026-12-15T21:24:59.725773605-05:00"
     description: Helm chart for deploying Nominatim, Libpostal, and optional PostGIS.
     digest: cd9f60cf22c6a5984bcba1980686afb028a226a9c328552fa1cbbc7b51202ad2
     keywords:
@@ -2326,7 +2345,34 @@ entries:
   kserve-model-serving:
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-15T20:59:26.578982415-05:00"
+    created: "2026-12-15T21:25:48.436514858-05:00"
+    description: 'Generic model serving chart for KServe InferenceService deployments.
+      Deploys one or more models per release, each backed by a configurable KServe
+      ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
+      per model family (e.g. granite-serving, gemma-serving, phi-serving) with model-specific
+      resource configuration per entry in the models list.  Integrates with the model-cache
+      chart for GCS-backed model weight storage, with optional manifest verification
+      bypass for fast on-demand scaling. '
+    digest: 19c1769ef5d40326cd53b77249f96aca9133e6d450b475f1deb3a6ae77f49703
+    keywords:
+    - kserve
+    - inference
+    - llm
+    - model-serving
+    - vllm
+    - triton
+    - huggingface
+    maintainers:
+    - email: pn@forwardmeasure.com
+      name: Prashanth Nandavanam
+    name: kserve-model-serving
+    type: application
+    urls:
+    - https://forwardmeasure.github.io/helm-charts/charts/kserve-model-serving-helm-chart/kserve-model-serving-0.1.32.tgz
+    version: 0.1.32
+  - apiVersion: v2
+    appVersion: 1.0.0
+    created: "2026-12-15T21:25:48.435733489-05:00"
     description: 'Generic model serving chart for KServe InferenceService deployments.
       Deploys one or more models per release, each backed by a configurable KServe
       ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
@@ -2353,7 +2399,7 @@ entries:
     version: 0.1.31
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-15T20:59:26.578270793-05:00"
+    created: "2026-12-15T21:25:48.435096384-05:00"
     description: 'Generic model serving chart for KServe InferenceService deployments.
       Deploys one or more models per release, each backed by a configurable KServe
       ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
@@ -2380,7 +2426,7 @@ entries:
     version: 0.1.30
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-15T20:59:26.577519598-05:00"
+    created: "2026-12-15T21:25:48.434487143-05:00"
     description: 'Generic model serving chart for KServe InferenceService deployments.
       Deploys one or more models per release, each backed by a configurable KServe
       ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
@@ -2407,7 +2453,7 @@ entries:
     version: 0.1.29
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-15T20:59:26.576755425-05:00"
+    created: "2026-12-15T21:25:48.433885831-05:00"
     description: 'Generic model serving chart for KServe InferenceService deployments.
       Deploys one or more models per release, each backed by a configurable KServe
       ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
@@ -2434,7 +2480,7 @@ entries:
     version: 0.1.28
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-15T20:59:26.57602751-05:00"
+    created: "2026-12-15T21:25:48.433225164-05:00"
     description: 'Generic model serving chart for KServe InferenceService deployments.
       Deploys one or more models per release, each backed by a configurable KServe
       ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
@@ -2461,7 +2507,7 @@ entries:
     version: 0.1.27
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-15T20:59:26.575487297-05:00"
+    created: "2026-12-15T21:25:48.432786577-05:00"
     description: 'Generic model serving chart for KServe InferenceService deployments.
       Deploys one or more models per release, each backed by a configurable KServe
       ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
@@ -2488,7 +2534,7 @@ entries:
     version: 0.1.26
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-15T20:59:26.575198241-05:00"
+    created: "2026-12-15T21:25:48.43254409-05:00"
     description: 'Generic model serving chart for KServe InferenceService deployments.
       Deploys one or more models per release, each backed by a configurable KServe
       ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
@@ -2515,7 +2561,7 @@ entries:
     version: 0.1.25
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-15T20:59:26.574902664-05:00"
+    created: "2026-12-15T21:25:48.432321475-05:00"
     description: 'Generic model serving chart for KServe InferenceService deployments.
       Deploys one or more models per release, each backed by a configurable KServe
       ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
@@ -2542,7 +2588,7 @@ entries:
     version: 0.1.24
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-15T20:59:26.574606049-05:00"
+    created: "2026-12-15T21:25:48.432076911-05:00"
     description: 'Generic model serving chart for KServe InferenceService deployments.
       Deploys one or more models per release, each backed by a configurable KServe
       ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
@@ -2569,7 +2615,7 @@ entries:
     version: 0.1.22
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-15T20:59:26.574304052-05:00"
+    created: "2026-12-15T21:25:48.431853477-05:00"
     description: 'Generic model serving chart for KServe InferenceService deployments.
       Deploys one or more models per release, each backed by a configurable KServe
       ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
@@ -2596,7 +2642,7 @@ entries:
     version: 0.1.21
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-15T20:59:26.573738083-05:00"
+    created: "2026-12-15T21:25:48.431606688-05:00"
     description: 'Generic model serving chart for KServe InferenceService deployments.
       Deploys one or more models per release, each backed by a configurable KServe
       ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
@@ -3599,7 +3645,26 @@ entries:
   opensearch-cluster:
   - apiVersion: v2
     appVersion: 3.8.0
-    created: "2026-11-24T19:32:51.004657912-05:00"
+    created: "2026-12-15T21:17:01.001451282-05:00"
+    dependencies:
+    - name: opensearch
+      repository: https://opensearch-project.github.io/helm-charts/
+      version: 3.8.0
+    - name: opensearch-dashboards
+      repository: https://opensearch-project.github.io/helm-charts/
+      version: 3.8.0
+    description: 'Wrapper chart for the opensearch-project/opensearch and opensearch-project/opensearch-dashboards
+      Helm charts. Adds cert-manager Certificate CRs, External Secrets Operator integration,
+      Istio PeerAuthentication, and OpenSearch security plugin configuration. '
+    digest: 85ab99ecf5d687563d70dfc7aceff94b032d4cffdbb9a9b24030ede8ee0177a0
+    name: opensearch-cluster
+    type: application
+    urls:
+    - https://forwardmeasure.github.io/helm-charts/charts/opensearch-cluster-helm-chart/opensearch-cluster-0.1.8.tgz
+    version: 0.1.8
+  - apiVersion: v2
+    appVersion: 3.8.0
+    created: "2026-12-15T21:17:00.998880074-05:00"
     dependencies:
     - name: opensearch
       repository: https://opensearch-project.github.io/helm-charts/
@@ -3618,7 +3683,7 @@ entries:
     version: 0.1.7
   - apiVersion: v2
     appVersion: 3.8.0
-    created: "2026-11-24T19:32:50.999264382-05:00"
+    created: "2026-12-15T21:17:00.996875708-05:00"
     dependencies:
     - name: opensearch
       repository: https://opensearch-project.github.io/helm-charts/
@@ -3637,7 +3702,7 @@ entries:
     version: 0.1.6
   - apiVersion: v2
     appVersion: 3.8.0
-    created: "2026-11-24T19:32:50.995516405-05:00"
+    created: "2026-12-15T21:17:00.994818587-05:00"
     dependencies:
     - name: opensearch
       repository: https://opensearch-project.github.io/helm-charts/
@@ -3656,7 +3721,7 @@ entries:
     version: 0.1.5
   - apiVersion: v2
     appVersion: 3.5.0
-    created: "2026-11-24T19:32:50.993172716-05:00"
+    created: "2026-12-15T21:17:00.992186314-05:00"
     dependencies:
     - name: opensearch
       repository: https://opensearch-project.github.io/helm-charts/
@@ -3675,7 +3740,7 @@ entries:
     version: 0.1.4
   - apiVersion: v2
     appVersion: 3.5.0
-    created: "2026-11-24T19:32:50.988806171-05:00"
+    created: "2026-12-15T21:17:00.989419175-05:00"
     dependencies:
     - name: opensearch
       repository: https://opensearch-project.github.io/helm-charts/
@@ -3694,7 +3759,7 @@ entries:
     version: 0.1.3
   - apiVersion: v2
     appVersion: 3.5.0
-    created: "2026-11-24T19:32:50.982558896-05:00"
+    created: "2026-12-15T21:17:00.986743515-05:00"
     dependencies:
     - name: opensearch
       repository: https://opensearch-project.github.io/helm-charts/
@@ -3713,7 +3778,7 @@ entries:
     version: 0.1.2
   - apiVersion: v2
     appVersion: 3.5.0
-    created: "2026-11-24T19:32:50.976057953-05:00"
+    created: "2026-12-15T21:17:00.984524222-05:00"
     dependencies:
     - name: opensearch
       repository: https://opensearch-project.github.io/helm-charts/
@@ -5202,4 +5267,4 @@ entries:
     urls:
     - https://forwardmeasure.github.io/helm-charts/charts/zookeeper-cluster-helm-chart/zookeeper-1.0.1.tgz
     version: 1.0.1
-generated: "2026-12-15T20:59:26.811461833-05:00"
+generated: "2026-12-15T21:25:48.431081382-05:00"

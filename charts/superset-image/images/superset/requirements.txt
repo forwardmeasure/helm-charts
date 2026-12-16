@@ -1,0 +1,4 @@
+# The PostgreSQL driver for Superset's metadata database, and the OpenID Connect client its
+# Keycloak sign-in uses. The stock image ships neither.
+psycopg2-binary==2.9.12
+authlib==1.7.2
