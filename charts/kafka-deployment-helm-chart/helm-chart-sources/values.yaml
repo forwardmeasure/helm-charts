@@ -5,7 +5,7 @@
 
 # Kafka cluster
 clusterName: kafka-cluster
-kafkaVersion: "4.0.0"
+kafkaVersion: "4.4.0"
 
 # ---------------------------------------------------------------------------
 # Listeners

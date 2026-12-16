@@ -1,11 +1,12 @@
 image:
-  reference: quay.io/apicurio/apicurio-registry-3-operator@sha256:f4b92387e626f6615c1f4134461ad9b66cddea432bf069dda391dbd08c026d7a
+  reference: quay.io/apicurio/apicurio-registry-3-operator@sha256:7f1ee247e02bae5146adfedce065ec13377fa07e392341cc7236e20af9f5c4e9
   pullPolicy: IfNotPresent
 
 registryImages:
-  app: quay.io/apicurio/apicurio-registry@sha256:30c34a50669a31d717ad0402c2a3b97041f44cdbf13604d6950a65d0370a82f9
-  ui: quay.io/apicurio/apicurio-registry-ui@sha256:6843db27c51cbc67ecdc6af6c88fb5ea6e5405a962046cc57e4193a22bfd1ad5
-  gitOpsSync: quay.io/apicurio/apicurio-registry-gitops-sync@sha256:6b4a60b16e7053b7744f23b10cfbb19703f9e98d6b4b5bfcfa5244306aeabc81
+  app: quay.io/apicurio/apicurio-registry@sha256:b60915d376d026340cb677286017e4f1df9351a3e4f95acbe63e0d43ab7dd962
+  ui: quay.io/apicurio/apicurio-registry-ui@sha256:f1c07e289bdd058d7a3ede76a49d45bc442adbb9ee7be10f1ffd89e64d47367d
+  gitOpsSync: quay.io/apicurio/apicurio-registry-gitops-sync@sha256:1b668f1c8ecdfc8c4689a8bd6d6526047d0f6f722c72203ff109642d9b3fac33
+  consolePlugin: quay.io/apicurio/apicurio-registry-console-plugin@sha256:9434b20fcf91520cf5f639b78b9a680dd098f4b485805e63919fb3bde3cb5452
 
 resources:
   requests:

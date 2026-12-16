@@ -13,13 +13,15 @@ image:
     repository: quay.io/docling-project/docling-serve-cpu
     tag: ''
     pullPolicy: IfNotPresent
-    digest: sha256:6eda9c524992147c1b0b06a1a9be4894bd68b1f43c86d92c32f996c4c60d18a3
+    digest: sha256:1e16b2a58b0c54aece1b2fbed1f6fa6c9934d6b35222fd4678dd4f92aaecb731
   gpu:
-    repository: quay.io/docling-project/docling-serve-cu128
+    # From v1.43.0 the GPU image is published for CUDA 13.2 only (docling-serve-cu132); the
+    # cu128 image stopped at v1.37.0.
+    repository: quay.io/docling-project/docling-serve-cu132
     tag: ''
     pullPolicy: IfNotPresent
-    digest: sha256:2aa6fc687c9211911b51ad2a60c33028358973fd053be9dd1cc4646017dfc76d
-  tag: v1.37.0
+    digest: sha256:60e967bb55bd046744fdeae6a6115215751f24ee69ac2f169c5cba121cd9a3c2
+  tag: v1.43.0
 containerPort: 5001
 env:
   DOCLING_SERVE_ENABLE_UI: '0'

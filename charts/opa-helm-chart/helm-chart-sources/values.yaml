@@ -15,7 +15,7 @@ replicaCount: 1
 
 image:
   repository: docker.io/openpolicyagent/opa
-  tag: "1.20.1"
+  tag: "1.23.2"
   digest: ""
   pullPolicy: IfNotPresent
 
