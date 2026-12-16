@@ -1,7 +1,8 @@
 # syntax=docker/dockerfile:1
 
-ARG UBUNTU_VERSION=24.04
-FROM ubuntu:${UBUNTU_VERSION}
+# build_chart_images.sh passes the base pinned by digest.
+ARG UBUNTU_IMAGE=ubuntu:24.04
+FROM ${UBUNTU_IMAGE}
 
 LABEL org.opencontainers.image.title="ForwardMeasure Nominatim"
 LABEL org.opencontainers.image.description="Nominatim image built from Ubuntu packages and Nominatim Python packages"

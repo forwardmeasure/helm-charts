@@ -1,7 +1,8 @@
 # syntax=docker/dockerfile:1
 
-ARG UBUNTU_VERSION=24.04
-FROM ubuntu:${UBUNTU_VERSION} AS builder
+# build_chart_images.sh passes the base pinned by digest.
+ARG UBUNTU_IMAGE=ubuntu:24.04
+FROM ${UBUNTU_IMAGE} AS builder
 
 ARG GO_VERSION=1.21.0
 ARG LIBPOSTAL_REPO=https://github.com/openvenues/libpostal.git
@@ -63,7 +64,7 @@ RUN git init . \
 
 RUN GO111MODULE=off make bin
 
-FROM ubuntu:${UBUNTU_VERSION}
+FROM ${UBUNTU_IMAGE}
 
 LABEL org.opencontainers.image.title="ForwardMeasure Libpostal Service"
 LABEL org.opencontainers.image.description="Libpostal HTTP service built from openvenues/libpostal and go-whosonfirst-libpostal"
