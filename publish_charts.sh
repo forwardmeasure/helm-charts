@@ -154,6 +154,17 @@ release_chart() {
   local VALUES_FILE="${CHART_SOURCE_DIR}/values.yaml"
   local CHART_REPO_URL="${REPO_URL:-https://forwardmeasure.github.io/helm-charts/charts/${CHART_NAME}}"
 
+  # A directory that holds images and no chart (the platform deploys someone else's chart with our
+  # image): its images are built, pushed and recorded like any chart's; there is no chart to package.
+  if [[ ! -d "$CHART_SOURCE_DIR" && -f "${CHART_PARENT_DIR}/images/images.yaml" ]]; then
+    local image_only_arguments=()
+    if $DRY_RUN; then image_only_arguments+=(--dry-run); fi
+    if ! $DO_PUSH; then image_only_arguments+=(--no-push); fi
+    "${SCRIPT_DIR}/build_chart_images.sh" "$CHART_NAME" "${image_only_arguments[@]}"
+    append_chart_extras_to_staged_paths "$CHART_NAME"
+    return 0
+  fi
+
   if [[ ! -d "$CHART_SOURCE_DIR" ]]; then
     echo "❌ Chart source directory not found: $CHART_SOURCE_DIR"
     exit 1
@@ -163,6 +174,14 @@ release_chart() {
     echo "❌ Chart.yaml not found: $CHART_FILE"
     exit 1
   fi
+
+  # The chart's own images come first (charts/<chart>/images/images.yaml): a chart is never
+  # published ahead of an image it needs. An image whose inputs the registry already serves is not
+  # rebuilt. --dry-run and --no-push apply to the images as they do to the chart.
+  local image_arguments=()
+  if $DRY_RUN; then image_arguments+=(--dry-run); fi
+  if ! $DO_PUSH; then image_arguments+=(--no-push); fi
+  "${SCRIPT_DIR}/build_chart_images.sh" "$CHART_NAME" "${image_arguments[@]}"
 
   local CURRENT_VERSION
   CURRENT_VERSION=$(chart_field version < "$CHART_FILE")
@@ -201,6 +220,12 @@ release_chart() {
         echo "↻ [$CHART_NAME] Resuming packaged version $NEW_VERSION."
       fi
     fi
+  fi
+
+  # A version is released once: its tag must not exist yet, checked before the chart is changed.
+  if git rev-parse --quiet --verify "refs/tags/${CHART_NAME}-v${NEW_VERSION}" >/dev/null; then
+    echo "❌ [$CHART_NAME] Version ${NEW_VERSION} is already released (tag ${CHART_NAME}-v${NEW_VERSION} exists)." >&2
+    exit 1
   fi
 
   local IMAGE_TAG=""
@@ -315,6 +340,14 @@ if ! $DRY_RUN; then
   if [[ -n "$(git ls-tree --name-only FETCH_HEAD -- index.yaml)" ]]; then
     git show FETCH_HEAD:index.yaml > "$TMP_INDEX"
   fi
+  # A checkout that lacks a release already on the base branch would give its chart the same
+  # version again (2026-12-15: java-microservice 0.1.8, found only when its tag was refused, after
+  # the release commit and three tags were made). Refuse before any chart is changed.
+  if ! git merge-base --is-ancestor FETCH_HEAD HEAD; then
+    echo "❌ This checkout is missing $(git rev-list --count HEAD..FETCH_HEAD) commit(s) of origin/${BASE_BRANCH}, so versions already released could be reused." >&2
+    echo "   Bring it up to date first: git merge --ff-only origin/${BASE_BRANCH}" >&2
+    exit 1
+  fi
 fi
 
 # === Process charts ===
@@ -353,6 +386,10 @@ echo "📋 Files staged for commit:"
 git diff --cached --name-only
 
 if git diff --cached --quiet; then
+  if [[ ${#RELEASE_TAGS[@]} -eq 0 ]]; then
+    echo "✅ Images are published; no chart was named and no file changed, so there is nothing to commit."
+    exit 0
+  fi
   echo "❌ No files staged for commit. Aborting."
   exit 1
 fi
