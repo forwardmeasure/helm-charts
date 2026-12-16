@@ -16,6 +16,8 @@
 
 """Exercise release dry-run status and file preservation with the real chart and Helm."""
 
+import hashlib
+import os
 from pathlib import Path
 import shutil
 import tempfile
@@ -118,6 +120,33 @@ class PublisherRecoveryTest(unittest.TestCase):
         images.mkdir()
         (images / "Dockerfile").write_text("FROM scratch\n", encoding="utf-8")
         (images / "images.yaml").write_text(declaration, encoding="utf-8")
+
+    def test_cached_image_with_no_push_leaves_the_platform_alone(self):
+        self.declare_image("images:\n  - repository: docker.io/forwardmeasure/fixture\n"
+                           "    dockerfile: images/Dockerfile\n    context: images\n"
+                           "    inputs: [images/Dockerfile]\n    version: {value: next}\n"
+                           "    platformInventory: {file: pins.yaml, entry: fixture}\n")
+        pins = self.outside / "pins.yaml"
+        original = "imageVersions:\n  fixture:\n    tag: previous\n"
+        pins.write_text(original)
+        dockerfile_hash = hashlib.sha256(b"FROM scratch\n").hexdigest()
+        inputs = f"base \nversion next\nprepare \n{dockerfile_hash}  images/Dockerfile\n"
+        fingerprint = hashlib.sha256(inputs.encode()).hexdigest()
+        docker = self.outside / "docker"
+        docker.write_text(
+            "#!/bin/sh\n"
+            'case "$*" in\n'
+            '  *inspect*Image*) echo \'{"config":{"Labels":{"com.forwardmeasure.image.inputs":"'
+            + fingerprint + '"}}}\' ;;\n'
+            '  *inspect*Manifest*) echo \'{"digest":"sha256:' + "a" * 64 + '"}\' ;;\n'
+            '  *) exit 1 ;;\nesac\n')
+        docker.chmod(0o755)
+        result = self.run_at(self.outside, "env", f"PATH={self.outside}:{os.environ['PATH']}",
+                             f"FORWARDMEASURE_PLATFORM_DIR={self.outside}",
+                             str(self.repo / "build_chart_images.sh"), "cache", "--no-push", check=False)
+        self.assertIn("unchanged:", result.stdout)
+        self.assertEqual(original, pins.read_text())
+        self.assertEqual(0, result.returncode, result.stderr)
 
     def test_a_chart_without_an_image_declaration_builds_nothing(self):
         result = self.run_at(self.outside, str(self.repo / "build_chart_images.sh"), "cache")

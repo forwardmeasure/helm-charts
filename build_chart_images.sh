@@ -230,7 +230,9 @@ for ((i = 0; i < count; i++)); do
     echo "   pushed ${digest}"
   fi
 
-  if $dry_run || ! $platform || [[ -z "$inventory_file" ]]; then continue; fi
+  # Cached images also reach this point. A local build must leave every pin untouched.
+  if $dry_run || ! $push || ! $platform || [[ -z "$inventory_file" ]]; then continue; fi
+  [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "No verified digest for ${reference}" >&2; exit 1; }
   [[ -n "$inventory_entry" ]] || { echo "❌ [$chart] images[$i].platformInventory needs entry" >&2; exit 1; }
   inventory="${PLATFORM_DIR}/${inventory_file}"
   [[ -f "$inventory" ]] || { echo "❌ [$chart] Platform inventory not found: ${inventory}" >&2; exit 1; }
