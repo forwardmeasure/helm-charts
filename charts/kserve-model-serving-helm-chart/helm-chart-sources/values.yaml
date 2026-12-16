@@ -134,7 +134,7 @@ modelDownload:
   image:
     registry: docker.io
     repository: forwardmeasure/ml-model-utilities
-    tag: "latest"
+    tag: "kserve-hardening-20260719-1"
     digest: ""
     pullPolicy: IfNotPresent
   resources:
@@ -155,7 +155,7 @@ vllmRuntime:
   name: kserve-vllmserver
   image:
     repository: vllm/vllm-openai
-    tag: "v0.23.0-cu129"
+    tag: "v0.32.0-cu129"
     digest: "sha256:dc426b7b77cbc1bd833f97a807c6adac0e2d241d19216149e049f0e776795e5d"
     pullPolicy: IfNotPresent
 

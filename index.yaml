@@ -2,8 +2,18 @@ apiVersion: v1
 entries:
   apicurio-registry-deployment:
   - apiVersion: v2
+    appVersion: 3.4.1
+    created: "2026-12-15T20:59:26.458138281-05:00"
+    description: ApicurioRegistry3 instance managed by the Apicurio Registry operator
+    digest: 55fa2ad00b538a3f370e6619241a34b4edaff728e3d441345ae6d2092662e63c
+    name: apicurio-registry-deployment
+    type: application
+    urls:
+    - https://forwardmeasure.github.io/helm-charts/charts/apicurio-registry-deployment-helm-chart/apicurio-registry-deployment-0.1.6.tgz
+    version: 0.1.6
+  - apiVersion: v2
     appVersion: 3.3.0
-    created: "2026-11-11T10:08:41.141169885-05:00"
+    created: "2026-12-15T20:59:26.457992259-05:00"
     description: ApicurioRegistry3 instance managed by the Apicurio Registry operator
     digest: 9ee3c8e5a6f65effaa1268a3ed6649071c0097666299516d23f6e98d4fa507d0
     name: apicurio-registry-deployment
@@ -13,7 +23,7 @@ entries:
     version: 0.1.5
   - apiVersion: v2
     appVersion: 3.3.0
-    created: "2026-11-11T10:08:41.140638173-05:00"
+    created: "2026-12-15T20:59:26.457825439-05:00"
     description: ApicurioRegistry3 instance managed by the Apicurio Registry operator
     digest: ff994d08e2b773e4f16e7ba9cdab2740d40f3183c4cb82cec45d5c97656b6ccc
     name: apicurio-registry-deployment
@@ -23,7 +33,7 @@ entries:
     version: 0.1.4
   - apiVersion: v2
     appVersion: 3.3.0
-    created: "2026-11-11T10:08:41.140053894-05:00"
+    created: "2026-12-15T20:59:26.457666618-05:00"
     description: ApicurioRegistry3 instance managed by the Apicurio Registry operator
     digest: 5f0533bcb4a52d7483d7afcebe780603932f57e78bf74e7fba96b401a61dec31
     name: apicurio-registry-deployment
@@ -33,7 +43,7 @@ entries:
     version: 0.1.3
   - apiVersion: v2
     appVersion: 3.3.0
-    created: "2026-11-11T10:08:41.139395393-05:00"
+    created: "2026-12-15T20:59:26.457488056-05:00"
     description: ApicurioRegistry3 instance managed by the Apicurio Registry operator
     digest: d48db0fc8e6c1e8343090dae24fe96d5ef067dabae1ab0f4ef2e135502b4606c
     name: apicurio-registry-deployment
@@ -43,8 +53,19 @@ entries:
     version: 0.1.2
   apicurio-registry-operator:
   - apiVersion: v2
+    appVersion: 3.4.1
+    created: "2026-12-15T20:59:26.34602313-05:00"
+    description: Namespace-scoped installation of the upstream Apicurio Registry 3
+      operator
+    digest: ddd2933bf1ccdbc3bcb85614255ee9a42966d6f23e4823b49cc620651354914c
+    name: apicurio-registry-operator
+    type: application
+    urls:
+    - https://forwardmeasure.github.io/helm-charts/charts/apicurio-registry-operator-helm-chart/apicurio-registry-operator-0.1.3.tgz
+    version: 0.1.3
+  - apiVersion: v2
     appVersion: 3.3.0
-    created: "2026-07-21T03:41:33.620219704-04:00"
+    created: "2026-12-15T20:59:26.345321617-05:00"
     description: Namespace-scoped installation of the upstream Apicurio Registry 3
       operator
     digest: e2f9f362a4c28142c4009a7ee653bc46eec8d3e7576d3a3708053e44452c2d0d
@@ -55,7 +76,7 @@ entries:
     version: 0.1.2
   - apiVersion: v2
     appVersion: 3.3.0
-    created: "2026-07-21T03:41:33.619571735-04:00"
+    created: "2026-12-15T20:59:26.34471063-05:00"
     description: Namespace-scoped installation of the upstream Apicurio Registry 3
       operator
     digest: abcc56af28770981b89377d2cdc7706bc17dbab0147020781423543196952366
@@ -247,8 +268,27 @@ entries:
     version: 0.1.1
   docling-serve:
   - apiVersion: v2
+    appVersion: v1.43.0
+    created: "2026-12-15T20:59:26.203812701-05:00"
+    description: Helm chart for deploying Docling Serve with PVC-backed cache and
+      configurable backend models.
+    digest: 16a2217d88d6663c718d121f1d08dbc66688afdb47e69feca164c92376c3026f
+    keywords:
+    - docling
+    - NLP
+    - model-serving
+    - PVC
+    maintainers:
+    - email: pn@forwardmeasure.com
+      name: Prashanth Nandavanam
+    name: docling-serve
+    type: application
+    urls:
+    - https://forwardmeasure.github.io/helm-charts/charts/docling-serve-helm-chart/docling-serve-0.0.15.tgz
+    version: 0.0.15
+  - apiVersion: v2
     appVersion: v1.37.0
-    created: "2026-11-24T19:32:46.058998635-05:00"
+    created: "2026-12-15T20:59:26.202558388-05:00"
     description: Helm chart for deploying Docling Serve with PVC-backed cache and
       configurable backend models.
     digest: 1a056cb0ac18238bbcbd69867d9ece50d76b5b2f2927743bc6dba93397a8e84d
@@ -267,7 +307,7 @@ entries:
     version: 0.0.14
   - apiVersion: v2
     appVersion: v1.37.0
-    created: "2026-11-24T19:32:46.050739912-05:00"
+    created: "2026-12-15T20:59:26.201256461-05:00"
     description: Helm chart for deploying Docling Serve with PVC-backed cache and
       configurable backend models.
     digest: fbd247aef5bdbfcf45904602d14406a2603d69afe406b0103722091b3e530f18
@@ -286,7 +326,7 @@ entries:
     version: 0.0.13
   - apiVersion: v2
     appVersion: v1.37.0
-    created: "2026-11-24T19:32:46.044032964-05:00"
+    created: "2026-12-15T20:59:26.199478103-05:00"
     description: Helm chart for deploying Docling Serve with PVC-backed cache and
       configurable backend models.
     digest: 58e7b85bcd3deac597fb04c694cb46be7676a728d3de343aeac540095f4bfcfd
@@ -305,7 +345,7 @@ entries:
     version: 0.0.12
   - apiVersion: v2
     appVersion: v1.37.0
-    created: "2026-11-24T19:32:46.040195182-05:00"
+    created: "2026-12-15T20:59:26.198017695-05:00"
     description: Helm chart for deploying Docling Serve with PVC-backed cache and
       configurable backend models.
     digest: 2b1cd933c4c915bf155391fdf70dc27dff6b6be4d3376186c712951a7d8d376c
@@ -324,7 +364,7 @@ entries:
     version: 0.0.11
   - apiVersion: v2
     appVersion: v1.37.0
-    created: "2026-11-24T19:32:46.035660272-05:00"
+    created: "2026-12-15T20:59:26.196716961-05:00"
     description: Helm chart for deploying Docling Serve with PVC-backed cache and
       configurable backend models.
     digest: 90f7af67624083626c5e5e68681e04764bd71f3cf16beabd587320235df39be4
@@ -343,7 +383,7 @@ entries:
     version: 0.0.10
   - apiVersion: v2
     appVersion: latest
-    created: "2026-11-24T19:32:46.067894195-05:00"
+    created: "2026-12-15T20:59:26.206510416-05:00"
     description: Helm chart for deploying Docling Serve with PVC-backed cache and
       configurable backend models.
     digest: 18a22db9b91e95095fa3c1a6aa037d8717eb2b9393bc50251ef79d6478ee4362
@@ -362,7 +402,7 @@ entries:
     version: 0.0.9
   - apiVersion: v2
     appVersion: latest
-    created: "2026-11-24T19:32:46.066156125-05:00"
+    created: "2026-12-15T20:59:26.205177445-05:00"
     description: Helm chart for deploying Docling Serve with PVC-backed cache and
       configurable backend models.
     digest: b5f9b2b79e324b755ae753b86f85655b6197a54b94e2cd98b35b29b2d906d882
@@ -381,7 +421,7 @@ entries:
     version: 0.0.8
   - apiVersion: v2
     appVersion: latest
-    created: "2026-11-24T19:32:46.06416865-05:00"
+    created: "2026-12-15T20:59:26.2047211-05:00"
     description: Helm chart for deploying Docling Serve with PVC-backed cache and
       configurable backend models.
     digest: dde070a934f88d9954ef2de7cd0915c55e71442f136e61564f72bd3315cc2762
@@ -400,7 +440,7 @@ entries:
     version: 0.0.7
   - apiVersion: v2
     appVersion: latest
-    created: "2026-11-24T19:32:46.061690868-05:00"
+    created: "2026-12-15T20:59:26.204257805-05:00"
     description: Helm chart for deploying Docling Serve with PVC-backed cache and
       configurable backend models.
     digest: 5a6bd64e1515a7a18e2a662ec2f04f09ecb2f219cac0bcc9bb2094632881c1e4
@@ -477,7 +517,26 @@ entries:
   geocoding:
   - apiVersion: v2
     appVersion: 5.3.2
-    created: "2026-11-24T19:32:46.86973003-05:00"
+    created: "2026-12-15T20:59:25.840955784-05:00"
+    description: Helm chart for deploying Nominatim, Libpostal, and optional PostGIS.
+    digest: 62b3d36fa2a713e772c00528fe6779d4f321b15cb5d93a0678a2acada0d4352a
+    keywords:
+    - geocoding
+    - nominatim
+    - libpostal
+    - postgis
+    - postgres
+    maintainers:
+    - email: pn@forwardmeasure.com
+      name: Prashanth Nandavanam
+    name: geocoding
+    type: application
+    urls:
+    - https://forwardmeasure.github.io/helm-charts/charts/geocoding-helm-chart/geocoding-0.0.14.tgz
+    version: 0.0.14
+  - apiVersion: v2
+    appVersion: 5.3.2
+    created: "2026-12-15T20:59:25.840122671-05:00"
     description: Helm chart for deploying Nominatim, Libpostal, and optional PostGIS.
     digest: 9961930d721be90e2b6d4659b4cb1a000b9fd5250cbf05ca1ab4c3e7d24bbc20
     keywords:
@@ -496,7 +555,7 @@ entries:
     version: 0.0.13
   - apiVersion: v2
     appVersion: 5.3.2
-    created: "2026-11-24T19:32:46.869045529-05:00"
+    created: "2026-12-15T20:59:25.839282081-05:00"
     description: Helm chart for deploying Nominatim, Libpostal, and optional PostGIS.
     digest: 1f06e9ce089b452146c52a052fa718a771937dd2bc776e156b75d2e94b52f26e
     keywords:
@@ -515,7 +574,7 @@ entries:
     version: 0.0.12
   - apiVersion: v2
     appVersion: 5.3.2
-    created: "2026-11-24T19:32:46.868336884-05:00"
+    created: "2026-12-15T20:59:25.838466788-05:00"
     description: Helm chart for deploying Nominatim, Libpostal, and optional PostGIS.
     digest: 816d8a8fee6151348b6d5a6efa32c86058964ae62e63aff43c5bf03b7e551711
     keywords:
@@ -534,7 +593,7 @@ entries:
     version: 0.0.11
   - apiVersion: v2
     appVersion: 5.3.2
-    created: "2026-11-24T19:32:46.867706495-05:00"
+    created: "2026-12-15T20:59:25.837674996-05:00"
     description: Helm chart for deploying Nominatim, Libpostal, and optional PostGIS.
     digest: cd9f60cf22c6a5984bcba1980686afb028a226a9c328552fa1cbbc7b51202ad2
     keywords:
@@ -930,7 +989,42 @@ entries:
   java-microservice:
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-13T13:29:02.454116173-05:00"
+    created: "2026-12-15T20:59:25.96491391-05:00"
+    description: 'Generic Knative Service chart for JVM microservice deployments —
+      Quarkus, Spring Boot, and Micronaut. Deploys one or more services per release,
+      each independently configurable with its own image, resources, secrets, and
+      scaling policy.  Supports both JVM and GraalVM native runtime modes — controlled
+      per service via the image digest/tag. Secrets are injected via External Secrets
+      Operator. Per-service `framework: quarkus | spring | micronaut` (default quarkus)
+      selects the framework-conventional default health-probe paths and, when `database.enabled:
+      true` is used, the framework-conventional datasource environment variable names
+      — both remain fully overridable per service regardless of framework.  Designed
+      to be deployed once per service family (e.g. entity-resolution-serving) with
+      service-specific resource and scaling configuration keyed by stable service
+      name in the services map.  Integrates with Istio for mTLS and traffic management,
+      and with Knative for serverless scaling including scale-to-zero. '
+    digest: e024ed989934eaf55a73dcf44c197b637f54c10a22fc09c439740d2796d13c0c
+    keywords:
+    - quarkus
+    - spring
+    - micronaut
+    - java
+    - knative
+    - serverless
+    - microservices
+    - entity-resolution
+    - camel
+    maintainers:
+    - email: pn@forwardmeasure.com
+      name: Prashanth Nandavanam
+    name: java-microservice
+    type: application
+    urls:
+    - https://forwardmeasure.github.io/helm-charts/charts/java-microservice-helm-chart/java-microservice-0.1.9.tgz
+    version: 0.1.9
+  - apiVersion: v2
+    appVersion: 1.0.0
+    created: "2026-12-15T20:59:25.963673807-05:00"
     description: 'Generic Knative Service chart for JVM microservice deployments —
       Quarkus, Spring Boot, and Micronaut. Deploys one or more services per release,
       each independently configurable with its own image, resources, secrets, and
@@ -965,7 +1059,7 @@ entries:
     version: 0.1.8
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-13T13:29:02.453185873-05:00"
+    created: "2026-12-15T20:59:25.962403783-05:00"
     description: 'Generic Knative Service chart for JVM microservice deployments —
       Quarkus, Spring Boot, and Micronaut. Deploys one or more services per release,
       each independently configurable with its own image, resources, secrets, and
@@ -1000,7 +1094,7 @@ entries:
     version: 0.1.7
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-13T13:29:02.45184709-05:00"
+    created: "2026-12-15T20:59:25.961508333-05:00"
     description: 'Generic Knative Service chart for JVM microservice deployments —
       Quarkus, Spring Boot, and Micronaut. Deploys one or more services per release,
       each independently configurable with its own image, resources, secrets, and
@@ -1035,7 +1129,7 @@ entries:
     version: 0.1.6
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-13T13:29:02.450625475-05:00"
+    created: "2026-12-15T20:59:25.960651302-05:00"
     description: 'Generic Knative Service chart for JVM microservice deployments —
       Quarkus, Spring Boot, and Micronaut. Deploys one or more services per release,
       each independently configurable with its own image, resources, secrets, and
@@ -1070,7 +1164,7 @@ entries:
     version: 0.1.5
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-13T13:29:02.448504474-05:00"
+    created: "2026-12-15T20:59:25.959773134-05:00"
     description: 'Generic Knative Service chart for JVM microservice deployments —
       Quarkus, Spring Boot, and Micronaut. Deploys one or more services per release,
       each independently configurable with its own image, resources, secrets, and
@@ -1105,7 +1199,7 @@ entries:
     version: 0.1.4
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-13T13:29:02.447456133-05:00"
+    created: "2026-12-15T20:59:25.95888529-05:00"
     description: 'Generic Knative Service chart for JVM microservice deployments —
       Quarkus, Spring Boot, and Micronaut. Deploys one or more services per release,
       each independently configurable with its own image, resources, secrets, and
@@ -1140,7 +1234,7 @@ entries:
     version: 0.1.3
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-13T13:29:02.446425769-05:00"
+    created: "2026-12-15T20:59:25.957575791-05:00"
     description: 'Generic Knative Service chart for JVM microservice deployments —
       Quarkus, Spring Boot, and Micronaut. Deploys one or more services per release,
       each independently configurable with its own image, resources, secrets, and
@@ -1175,7 +1269,7 @@ entries:
     version: 0.1.2
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-13T13:29:02.445607837-05:00"
+    created: "2026-12-15T20:59:25.956823648-05:00"
     description: 'Generic Knative Service chart for JVM microservice deployments —
       Quarkus, Spring Boot, and Micronaut. Deploys one or more services per release,
       each independently configurable with its own image, resources, secrets, and
@@ -1211,7 +1305,17 @@ entries:
   k8ssandra-cluster:
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-10T20:03:16.056903723-05:00"
+    created: "2026-12-15T20:59:26.072120635-05:00"
+    description: K8ssandraCluster instance for the k8ssandra-operator
+    digest: 9b7298f4a3c2a04e0f5f9efcdefc52c4ccabaf8c70ccd7f0719e95e8d68174e3
+    name: k8ssandra-cluster
+    type: application
+    urls:
+    - https://forwardmeasure.github.io/helm-charts/charts/k8ssandra-cluster-helm-chart/k8ssandra-cluster-0.1.10.tgz
+    version: 0.1.10
+  - apiVersion: v2
+    appVersion: 1.0.0
+    created: "2026-12-15T20:59:26.073610716-05:00"
     description: K8ssandraCluster instance for the k8ssandra-operator
     digest: 23e5e65676bd672627b93614d1531f0917883bf9ce2ed89ac648135330cddc8e
     name: k8ssandra-cluster
@@ -1221,7 +1325,7 @@ entries:
     version: 0.1.9
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-10T20:03:16.056493293-05:00"
+    created: "2026-12-15T20:59:26.073394535-05:00"
     description: K8ssandraCluster instance for the k8ssandra-operator
     digest: e46644293f1f86bde22d7436c2810226925c85739274020e3ce48639214d6f86
     name: k8ssandra-cluster
@@ -1231,7 +1335,7 @@ entries:
     version: 0.1.8
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-10T20:03:16.056139227-05:00"
+    created: "2026-12-15T20:59:26.073205455-05:00"
     description: K8ssandraCluster instance for the k8ssandra-operator
     digest: 729a331455c8d8a0fbf4e610a404e829092d89cc0964008a1bb58af99e66be81
     name: k8ssandra-cluster
@@ -1241,7 +1345,7 @@ entries:
     version: 0.1.7
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-10T20:03:16.055791072-05:00"
+    created: "2026-12-15T20:59:26.072961917-05:00"
     description: K8ssandraCluster instance for the k8ssandra-operator
     digest: e9200655c6a871de098c5c77f5df9fa6837ef8b6d8e839503a472f82bf1ecd21
     name: k8ssandra-cluster
@@ -1291,8 +1395,21 @@ entries:
     version: 0.1.1
   kafka:
   - apiVersion: v2
+    appVersion: 4.4.0
+    created: "2026-12-15T20:59:26.812650149-05:00"
+    description: 'Deploys a production-grade Apache Kafka cluster using Strimzi KRaft
+      mode. Manages Kafka, KafkaNodePool (controllers and brokers), and KafkaUser
+      resources. Requires the Strimzi operator to be installed and watching the target
+      namespace. '
+    digest: 70f67d40825000a31f5c26d0f78f4a1797ba6e0b32729858d60fadd6f4869a19
+    name: kafka
+    type: application
+    urls:
+    - https://forwardmeasure.github.io/helm-charts/charts/kafka-deployment-helm-chart/kafka-0.0.9.tgz
+    version: 0.0.9
+  - apiVersion: v2
     appVersion: 4.0.0
-    created: "2026-11-05T14:53:32.964211945-05:00"
+    created: "2026-12-15T20:59:26.812487127-05:00"
     description: 'Deploys a production-grade Apache Kafka cluster using Strimzi KRaft
       mode. Manages Kafka, KafkaNodePool (controllers and brokers), and KafkaUser
       resources. Requires the Strimzi operator to be installed and watching the target
@@ -1305,7 +1422,7 @@ entries:
     version: 0.0.8
   - apiVersion: v2
     appVersion: 4.0.0
-    created: "2026-11-05T14:53:32.963865372-05:00"
+    created: "2026-12-15T20:59:26.812336814-05:00"
     description: 'Deploys a production-grade Apache Kafka cluster using Strimzi KRaft
       mode. Manages Kafka, KafkaNodePool (controllers and brokers), and KafkaUser
       resources. Requires the Strimzi operator to be installed and watching the target
@@ -1318,7 +1435,7 @@ entries:
     version: 0.0.7
   - apiVersion: v2
     appVersion: 4.0.0
-    created: "2026-11-05T14:53:32.963529474-05:00"
+    created: "2026-12-15T20:59:26.812170414-05:00"
     description: 'Deploys a production-grade Apache Kafka cluster using Strimzi KRaft
       mode. Manages Kafka, KafkaNodePool (controllers and brokers), and KafkaUser
       resources. Requires the Strimzi operator to be installed and watching the target
@@ -1331,7 +1448,7 @@ entries:
     version: 0.0.6
   - apiVersion: v2
     appVersion: 4.0.0
-    created: "2026-11-05T14:53:32.963205308-05:00"
+    created: "2026-12-15T20:59:26.812015048-05:00"
     description: 'Deploys a production-grade Apache Kafka cluster using Strimzi KRaft
       mode. Manages Kafka, KafkaNodePool (controllers and brokers), and KafkaUser
       resources. Requires the Strimzi operator to be installed and watching the target
@@ -1344,7 +1461,7 @@ entries:
     version: 0.0.5
   - apiVersion: v2
     appVersion: 4.0.0
-    created: "2026-11-05T14:53:32.962878909-05:00"
+    created: "2026-12-15T20:59:26.811875803-05:00"
     description: 'Deploys a production-grade Apache Kafka cluster using Strimzi KRaft
       mode. Manages Kafka, KafkaNodePool (controllers and brokers), and KafkaUser
       resources. Requires the Strimzi operator to be installed and watching the target
@@ -1357,7 +1474,7 @@ entries:
     version: 0.0.4
   - apiVersion: v2
     appVersion: 4.0.0
-    created: "2026-11-05T14:53:32.962604825-05:00"
+    created: "2026-12-15T20:59:26.811698602-05:00"
     description: 'Deploys a production-grade Apache Kafka cluster using Strimzi KRaft
       mode. Manages Kafka, KafkaNodePool (controllers and brokers), and KafkaUser
       resources. Requires the Strimzi operator to be installed and watching the target
@@ -1402,8 +1519,27 @@ entries:
     version: 1.0.0
   keycloak:
   - apiVersion: v2
+    appVersion: 26.8.3-authz
+    created: "2026-12-15T20:59:25.713210466-05:00"
+    description: Helm chart for deploying Keycloak with StatefulSet, TLS, and external
+      database support.
+    digest: 74e9e427b508039954aa82cb67e5a0498b44ee10ed0725a4ba15286a19693512
+    keywords:
+    - keycloak
+    - iam
+    - authentication
+    - authorization
+    maintainers:
+    - email: pn@forwardmeasure.com
+      name: Prashanth Nandavanam
+    name: keycloak
+    type: application
+    urls:
+    - https://forwardmeasure.github.io/helm-charts/charts/keycloak-helm-chart/keycloak-0.0.34.tgz
+    version: 0.0.34
+  - apiVersion: v2
     appVersion: 26.7.4-authz
-    created: "2026-11-24T19:32:49.255639911-05:00"
+    created: "2026-12-15T20:59:25.712327675-05:00"
     description: Helm chart for deploying Keycloak with StatefulSet, TLS, and external
       database support.
     digest: 970fa6ff58fc03a2f3186bdb43e74f836eb0ee575d99fa1a50915d1ee8284177
@@ -1422,7 +1558,7 @@ entries:
     version: 0.0.33
   - apiVersion: v2
     appVersion: 26.7.4-authz
-    created: "2026-11-24T19:32:49.252306319-05:00"
+    created: "2026-12-15T20:59:25.711238766-05:00"
     description: Helm chart for deploying Keycloak with StatefulSet, TLS, and external
       database support.
     digest: 230091306648a1bc572c6b4fef154990564d042fa58a029f90e64fd68bc50ecf
@@ -1441,7 +1577,7 @@ entries:
     version: 0.0.32
   - apiVersion: v2
     appVersion: 26.7.4-authz
-    created: "2026-11-24T19:32:49.249602695-05:00"
+    created: "2026-12-15T20:59:25.710297112-05:00"
     description: Helm chart for deploying Keycloak with StatefulSet, TLS, and external
       database support.
     digest: d9d91a35906ade60244f49a3f81d6cffb02e3e975fe0a14757eea7d4bb719243
@@ -1460,7 +1596,7 @@ entries:
     version: 0.0.30
   - apiVersion: v2
     appVersion: 26.7.4-authz
-    created: "2026-11-24T19:32:49.248612844-05:00"
+    created: "2026-12-15T20:59:25.708830668-05:00"
     description: Helm chart for deploying Keycloak with StatefulSet, TLS, and external
       database support.
     digest: 19496b3aa87658fd798dc80cecbe219681928db66f992a25bd31be9306017ff7
@@ -1479,7 +1615,7 @@ entries:
     version: 0.0.29
   - apiVersion: v2
     appVersion: 26.7.4-authz
-    created: "2026-11-24T19:32:49.24772884-05:00"
+    created: "2026-12-15T20:59:25.707950893-05:00"
     description: Helm chart for deploying Keycloak with StatefulSet, TLS, and external
       database support.
     digest: 6ce559850d2fe23977995d2e2065d9dddbff873017a9a430853e56a0da9cc84b
@@ -1498,7 +1634,7 @@ entries:
     version: 0.0.27
   - apiVersion: v2
     appVersion: 26.7.2
-    created: "2026-11-24T19:32:49.246835471-05:00"
+    created: "2026-12-15T20:59:25.707052247-05:00"
     description: Helm chart for deploying Keycloak with StatefulSet, TLS, and external
       database support.
     digest: 20ce4a3c48b7345b36f1cc0dc8df7d9153a768cdd60fa68483af15195a3a7d8c
@@ -1954,8 +2090,21 @@ entries:
     version: 0.0.2
   knative-crd:
   - apiVersion: v2
+    appVersion: 1.24.0
+    created: "2026-12-15T20:59:26.697298642-05:00"
+    description: 'Deploys KnativeServing and KnativeEventing custom resources via
+      the Knative Operator. Configures net-istio as the Serving network layer and
+      eventing-kafka-broker as the Eventing broker implementation. Requires the Knative
+      Operator to be installed. '
+    digest: b5a3b26259fda70e857a89bf78e287d7b0e0162d0e6a9fb4204e327335883bfd
+    name: knative-crd
+    type: application
+    urls:
+    - https://forwardmeasure.github.io/helm-charts/charts/knative-crd-helm-chart/knative-crd-0.0.20.tgz
+    version: 0.0.20
+  - apiVersion: v2
     appVersion: 1.21.0
-    created: "2026-11-24T19:32:50.104204571-05:00"
+    created: "2026-12-15T20:59:26.697107873-05:00"
     description: 'Deploys KnativeServing and KnativeEventing custom resources via
       the Knative Operator. Configures net-istio as the Serving network layer and
       eventing-kafka-broker as the Eventing broker implementation. Requires the Knative
@@ -1968,7 +2117,7 @@ entries:
     version: 0.0.19
   - apiVersion: v2
     appVersion: 1.21.0
-    created: "2026-11-24T19:32:50.104083914-05:00"
+    created: "2026-12-15T20:59:26.696954238-05:00"
     description: 'Deploys KnativeServing and KnativeEventing custom resources via
       the Knative Operator. Configures net-istio as the Serving network layer and
       eventing-kafka-broker as the Eventing broker implementation. Requires the Knative
@@ -1981,7 +2130,7 @@ entries:
     version: 0.0.18
   - apiVersion: v2
     appVersion: 1.21.0
-    created: "2026-11-24T19:32:50.103953179-05:00"
+    created: "2026-12-15T20:59:26.696791845-05:00"
     description: 'Deploys KnativeServing and KnativeEventing custom resources via
       the Knative Operator. Configures net-istio as the Serving network layer and
       eventing-kafka-broker as the Eventing broker implementation. Requires the Knative
@@ -2177,7 +2326,34 @@ entries:
   kserve-model-serving:
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-07T19:25:43.957601584-05:00"
+    created: "2026-12-15T20:59:26.578982415-05:00"
+    description: 'Generic model serving chart for KServe InferenceService deployments.
+      Deploys one or more models per release, each backed by a configurable KServe
+      ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
+      per model family (e.g. granite-serving, gemma-serving, phi-serving) with model-specific
+      resource configuration per entry in the models list.  Integrates with the model-cache
+      chart for GCS-backed model weight storage, with optional manifest verification
+      bypass for fast on-demand scaling. '
+    digest: d96413350e3fa0006ab6cd8a5c3c6bbb714e34663576ea20b528fa20b2de7020
+    keywords:
+    - kserve
+    - inference
+    - llm
+    - model-serving
+    - vllm
+    - triton
+    - huggingface
+    maintainers:
+    - email: pn@forwardmeasure.com
+      name: Prashanth Nandavanam
+    name: kserve-model-serving
+    type: application
+    urls:
+    - https://forwardmeasure.github.io/helm-charts/charts/kserve-model-serving-helm-chart/kserve-model-serving-0.1.31.tgz
+    version: 0.1.31
+  - apiVersion: v2
+    appVersion: 1.0.0
+    created: "2026-12-15T20:59:26.578270793-05:00"
     description: 'Generic model serving chart for KServe InferenceService deployments.
       Deploys one or more models per release, each backed by a configurable KServe
       ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
@@ -2204,7 +2380,7 @@ entries:
     version: 0.1.30
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-07T19:25:43.956887223-05:00"
+    created: "2026-12-15T20:59:26.577519598-05:00"
     description: 'Generic model serving chart for KServe InferenceService deployments.
       Deploys one or more models per release, each backed by a configurable KServe
       ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
@@ -2231,7 +2407,7 @@ entries:
     version: 0.1.29
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-07T19:25:43.956160209-05:00"
+    created: "2026-12-15T20:59:26.576755425-05:00"
     description: 'Generic model serving chart for KServe InferenceService deployments.
       Deploys one or more models per release, each backed by a configurable KServe
       ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
@@ -2258,7 +2434,7 @@ entries:
     version: 0.1.28
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-07T19:25:43.955442212-05:00"
+    created: "2026-12-15T20:59:26.57602751-05:00"
     description: 'Generic model serving chart for KServe InferenceService deployments.
       Deploys one or more models per release, each backed by a configurable KServe
       ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
@@ -2285,7 +2461,7 @@ entries:
     version: 0.1.27
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-07T19:25:43.95466623-05:00"
+    created: "2026-12-15T20:59:26.575487297-05:00"
     description: 'Generic model serving chart for KServe InferenceService deployments.
       Deploys one or more models per release, each backed by a configurable KServe
       ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
@@ -2312,7 +2488,7 @@ entries:
     version: 0.1.26
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-07T19:25:43.953946473-05:00"
+    created: "2026-12-15T20:59:26.575198241-05:00"
     description: 'Generic model serving chart for KServe InferenceService deployments.
       Deploys one or more models per release, each backed by a configurable KServe
       ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
@@ -2339,7 +2515,7 @@ entries:
     version: 0.1.25
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-07T19:25:43.953297464-05:00"
+    created: "2026-12-15T20:59:26.574902664-05:00"
     description: 'Generic model serving chart for KServe InferenceService deployments.
       Deploys one or more models per release, each backed by a configurable KServe
       ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
@@ -2366,7 +2542,7 @@ entries:
     version: 0.1.24
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-07T19:25:43.952631828-05:00"
+    created: "2026-12-15T20:59:26.574606049-05:00"
     description: 'Generic model serving chart for KServe InferenceService deployments.
       Deploys one or more models per release, each backed by a configurable KServe
       ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
@@ -2393,7 +2569,7 @@ entries:
     version: 0.1.22
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-07T19:25:43.951963817-05:00"
+    created: "2026-12-15T20:59:26.574304052-05:00"
     description: 'Generic model serving chart for KServe InferenceService deployments.
       Deploys one or more models per release, each backed by a configurable KServe
       ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
@@ -2420,7 +2596,7 @@ entries:
     version: 0.1.21
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-07T19:25:43.951236229-05:00"
+    created: "2026-12-15T20:59:26.573738083-05:00"
     description: 'Generic model serving chart for KServe InferenceService deployments.
       Deploys one or more models per release, each backed by a configurable KServe
       ServingRuntime (vLLM, HuggingFace, Triton, etc.).  Designed to be deployed once
@@ -3381,8 +3557,28 @@ entries:
     version: 0.1.0
   opa:
   - apiVersion: v2
+    appVersion: 1.23.2
+    created: "2026-12-15T20:59:22.436088767-05:00"
+    description: Helm chart for deploying Open Policy Agent as a standalone policy-decision
+      server (plain REST API, not the Kubernetes admission-controller / Gatekeeper
+      use case).
+    digest: e4a290445e40dc1e100af38b222822965620f469d3403bde07018d3e9d488194
+    keywords:
+    - opa
+    - open-policy-agent
+    - policy
+    - authorization
+    maintainers:
+    - email: pn@forwardmeasure.com
+      name: Prashanth Nandavanam
+    name: opa
+    type: application
+    urls:
+    - https://forwardmeasure.github.io/helm-charts/charts/opa-helm-chart/opa-0.1.2.tgz
+    version: 0.1.2
+  - apiVersion: v2
     appVersion: 1.20.1
-    created: "2026-08-28T12:36:04.426792127-04:00"
+    created: "2026-12-15T20:59:22.435861789-05:00"
     description: Helm chart for deploying Open Policy Agent as a standalone policy-decision
       server (plain REST API, not the Kubernetes admission-controller / Gatekeeper
       use case).
@@ -5006,4 +5202,4 @@ entries:
     urls:
     - https://forwardmeasure.github.io/helm-charts/charts/zookeeper-cluster-helm-chart/zookeeper-1.0.1.tgz
     version: 1.0.1
-generated: "2026-12-13T13:29:02.444256696-05:00"
+generated: "2026-12-15T20:59:26.811461833-05:00"

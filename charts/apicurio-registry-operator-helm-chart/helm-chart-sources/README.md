@@ -1,17 +1,17 @@
 # Apicurio Registry Operator
 
-This chart vendors the CRD from the upstream Apicurio Registry `3.3.0`
+This chart vendors the CRD from the upstream Apicurio Registry `3.4.1`
 standalone operator manifest and installs the corresponding released operator
 image. Registry instances are intentionally owned by a separate deployment
 chart. This chart does not build or deploy code from the mutable `main` branch.
 
 Upstream manifest:
 
-`https://raw.githubusercontent.com/Apicurio/apicurio-registry/3.3.0/operator/install/apicurio-registry-operator-3.3.0.yaml`
+`https://raw.githubusercontent.com/Apicurio/apicurio-registry/3.4.1/operator/install/apicurio-registry-operator-3.4.1.yaml`
 
 SHA-256 of the complete downloaded upstream manifest:
 
-`e30fa2df5224abe87c074ba33e2caffa33bb01c062600d670cda47f26463b5dd`
+`428ce20ac7968c9e25c901b1775e1e047d36d374a6f22b18d7b90fe8f751e88a`
 
 The upstream ClusterRole has intentionally been split into a namespace-scoped
 Role plus a minimal ClusterRole that can only read the
@@ -25,5 +25,5 @@ so every operator upgrade must explicitly review and apply the upstream CRD
 change before upgrading the controller and Registry resource.
 
 The operator, Registry application, UI, and GitOps Sync image references are
-pinned by digest. Their digests were resolved from the official `3.3.0` Quay
+pinned by digest. Their digests were resolved from the official `3.4.1` Quay
 tags; upgrading requires changing both the chart version metadata and digests.

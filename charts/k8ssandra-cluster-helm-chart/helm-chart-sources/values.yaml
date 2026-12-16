@@ -3,13 +3,13 @@ auth: true
 
 cassandra:
   clusterName: data-fabric
-  serverVersion: "5.0.6"
+  serverVersion: "5.0.9"
 
   serverImage:
     enabled: true
     registry: docker.io
     repository: k8ssandra/cass-management-api
-    tag: "5.0.6-ubi"
+    tag: "5.0.9-ubi"
     name: ""
     pullPolicy: IfNotPresent
     pullSecretRef: ""
@@ -73,7 +73,8 @@ reaper:
     enabled: true
     registry: docker.io
     repository: thelastpickle
-    tag: "4.2.0"
+    # The Reaper release the k8ssandra-operator 1.35 line ships and tests (its image-config default).
+    tag: "5.1.0"
     name: ""
     pullPolicy: IfNotPresent
     pullSecretRef: ""

@@ -1,0 +1,28 @@
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements. See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License. You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# The images this chart owns: publish_charts.sh builds and pushes them (build_chart_images.sh)
+# before it packages the chart. Paths are relative to the chart directory.
+images:
+  # Official Keycloak plus the "organization-role" Policy Provider (policy-provider/).
+  - repository: docker.io/forwardmeasure/keycloak
+    dockerfile: Dockerfile
+    context: .
+    inputs: [Dockerfile, policy-provider/pom.xml, policy-provider/src]
+    version: {file: helm-chart-sources/values.yaml, path: .keycloakVersion}
+    tagSuffix: "-authz"
+    base: {arg: KEYCLOAK_BASE_IMAGE, image: quay.io/keycloak/keycloak}
+    prepare: mvn -f policy-provider/pom.xml -q package
+    platformInventory: {file: deploy/helmfile/environments/image-versions.yaml, entry: keycloak}
