@@ -1,9 +1,9 @@
 dependencies:
 - name: opensearch
   repository: https://opensearch-project.github.io/helm-charts/
-  version: 3.8.0
+  version: 3.11.0
 - name: opensearch-dashboards
   repository: https://opensearch-project.github.io/helm-charts/
-  version: 3.8.0
-digest: sha256:62982a454bf2c63152d434f11c12296e29ccef477d6ab83f44241e954b456356
-generated: "2026-08-24T09:11:00.868374205-04:00"
+  version: 3.10.0
+digest: sha256:09d1e834f650022d480f345b28e562b2dcdb9744684216f40e427c3e71bbe92c
+generated: "2026-12-15T21:49:16.267330273-05:00"

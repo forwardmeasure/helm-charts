@@ -103,7 +103,7 @@ securityInit:
     # Stock opensearchproject/opensearch: this Job only runs securityadmin and
     # needs no plugins. The cluster nodes themselves run docker.io/forwardmeasure/opensearch
     # (stock plus analysis-phonetic, analysis-icu and mapper-size; built from
-    # data-fabric-devops-utils/docker-images/opensearch), set by the platform's
+    # this chart's images/opensearch by publish_charts.sh), set by the platform's
     # opensearch-cluster release (imageVersions.openSearch) - the reference-population
     # index settings fail on the stock image ("Unknown filter type [phonetic]").
     repository: opensearchproject/opensearch
@@ -112,7 +112,7 @@ securityInit:
     # itself defaults from its own Chart.AppVersion when empty),
     # securityInit is this wrapper chart's own Job, so nothing resolves
     # this one automatically.
-    tag: 3.8.0
+    tag: 3.10.1
     pullPolicy: IfNotPresent
   resources:
     requests:

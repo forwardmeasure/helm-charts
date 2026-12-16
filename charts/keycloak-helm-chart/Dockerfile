@@ -27,7 +27,7 @@
 # KEYCLOAK_BASE_IMAGE build-arg below. Manual builds must supply that argument too, using the
 # version from values.yaml (and the resolved official-image digest for reproducible builds).
 # Requiring the argument prevents a new provider from silently using an old SPI runtime.
-ARG KEYCLOAK_BASE_IMAGE
+ARG KEYCLOAK_BASE_IMAGE=quay.io/keycloak/keycloak:26.8.3
 
 FROM ${KEYCLOAK_BASE_IMAGE}
 

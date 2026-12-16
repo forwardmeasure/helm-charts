@@ -17,7 +17,7 @@
 # PostgreSQL driver, so every Superset pod fails on "No module named 'psycopg2'" when it reaches
 # its metadata database; the packages are installed once here, not on every pod start.
 # build_chart_images.sh passes the base pinned by digest.
-ARG SUPERSET_BASE_IMAGE
+ARG SUPERSET_BASE_IMAGE=apache/superset:6.1.0
 FROM ${SUPERSET_BASE_IMAGE}
 USER root
 COPY requirements.txt /tmp/requirements.txt

@@ -17,7 +17,7 @@
 # data-streaming reference-population index settings use the phonetic double-metaphone name filter,
 # and the stock image refuses those indices ("Unknown filter type [phonetic]").
 # build_chart_images.sh passes the base pinned by digest, at the chart's appVersion.
-ARG OPENSEARCH_BASE_IMAGE
+ARG OPENSEARCH_BASE_IMAGE=opensearchproject/opensearch:3.10.1
 FROM ${OPENSEARCH_BASE_IMAGE}
 RUN /usr/share/opensearch/bin/opensearch-plugin install --batch \
     analysis-phonetic \
