@@ -68,7 +68,9 @@ def main():
             pass
         else:
             raise AssertionError("Invalid API key was accepted: " + model)
-        for case, limit, response_format in (("plain", 32, None), ("json", 128, {"type": "json_object"}),
+        # A reasoning model spends part of max_tokens before its answer starts.
+        json_limit = 4096 if target.get("reasoning") else 128
+        for case, limit, response_format in (("plain", 32, None), ("json", json_limit, {"type": "json_object"}),
                                               ("length", 1, None)):
             parameters = {"model": model, "max_tokens": limit, "temperature": 0,
                           "messages": [{"role": "system", "content": "Return a JSON object with an array named colours."},
