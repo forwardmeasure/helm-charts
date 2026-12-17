@@ -84,6 +84,73 @@ class QualificationControlTest(unittest.TestCase):
                 probe["external_tls_peer"]()
 
 
+class ReasoningProbeTest(unittest.TestCase):
+    def requests(self, target):
+        """The parameters of the probe's chat requests that carry a system message: plain, json, length."""
+        import runpy
+        from types import ModuleType
+        import urllib.error
+
+        class Refused(Exception):
+            pass
+        sent = []
+        context = 32768
+
+        def reply(parameters):
+            sent.append(parameters)
+            choice = SimpleNamespace(finish_reason="length", message=SimpleNamespace(content='{"colours": []}'))
+            words = parameters["messages"][-1]["content"].count(" blue")
+            if words >= context:
+                raise Refused
+            return SimpleNamespace(choices=[choice], usage=SimpleNamespace(prompt_tokens=words))
+
+        def create(**parameters):
+            answer = reply(parameters)
+            return [answer] if parameters.get("stream") else answer
+
+        def raw_create(**parameters):
+            answer = reply(parameters)
+            return SimpleNamespace(parse=lambda: answer)
+
+        class Client:
+            def __init__(self, api_key=None, **_):
+                self.key = api_key
+                completions = SimpleNamespace(create=create, with_raw_response=SimpleNamespace(create=raw_create))
+                self.chat = SimpleNamespace(completions=completions)
+                self.models = SimpleNamespace(list=self.list)
+
+            def list(self):
+                if self.key != "key":
+                    raise Refused
+                return SimpleNamespace(data=[SimpleNamespace(id="model")])
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                return False
+        module = ModuleType("openai")
+        module.OpenAI = Client
+        module.AuthenticationError = module.BadRequestError = Refused
+        main = runpy.run_path(str(CHART / "files/model-probe.py"))["main"]
+        unauthorized = urllib.error.HTTPError("http://model/v1/models", 401, "Unauthorized", {}, None)
+        environment = {"MODEL_KEY_0": "key", "MODEL_PROBE_TARGETS": json.dumps(
+            [{"name": "model", "baseUrl": "http://model/v1", "contextLimit": context, **target}])}
+        with mock.patch.dict("sys.modules", {"openai": module}), mock.patch.dict("os.environ", environment), \
+                mock.patch("builtins.print"), mock.patch("urllib.request.urlopen", side_effect=unauthorized), \
+                mock.patch.dict(main.__globals__, {"raw_record": lambda _: {}, "external_tls_peer": lambda: {}}):
+            main()
+        return [request for request in sent if request["messages"][0]["role"] == "system"]
+
+    def test_a_reasoning_model_gets_room_to_reason_before_its_json(self):
+        plain, structured, length = self.requests({"reasoning": True})
+        self.assertEqual([32, 4096, 1], [request["max_tokens"] for request in (plain, structured, length)])
+
+    def test_other_models_are_asked_exactly_as_before(self):
+        plain, structured, length = self.requests({})
+        self.assertEqual([32, 128, 1], [request["max_tokens"] for request in (plain, structured, length)])
+
+
 def resource(docs, kind):
     return next(doc for doc in docs if doc["kind"] == kind)
 

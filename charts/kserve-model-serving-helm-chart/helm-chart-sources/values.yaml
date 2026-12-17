@@ -155,8 +155,8 @@ vllmRuntime:
   name: kserve-vllmserver
   image:
     repository: vllm/vllm-openai
-    tag: "v0.32.0-cu129"
-    digest: "sha256:dc426b7b77cbc1bd833f97a807c6adac0e2d241d19216149e049f0e776795e5d"
+    tag: "v0.35.0"
+    digest: "sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56"
     pullPolicy: IfNotPresent
 
 # ------------------------------------------------------------------------------
