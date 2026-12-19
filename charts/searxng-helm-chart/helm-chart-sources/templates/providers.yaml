@@ -1,0 +1,36 @@
+{{/* Each route has its own values and selectors, with one Helm release as the owner. */}}
+{{- define "searxng.route" -}}
+{{- include "searxng.validate" . -}}
+{{- $longest := .name -}}
+{{- if .Values.proxy.managed -}}
+  {{- $longest = include "searxng.proxyName" . -}}
+{{- end -}}
+{{- if gt (len $longest) 63 -}}
+  {{- fail (printf "Service name %q exceeds 63 characters. Choose a shorter release name" $longest) -}}
+{{- end -}}
+{{- range $part := list "configmap" "deployment" "service" "networkpolicy" "externalsecret" "proxy-configmap" "proxy" }}
+{{- with (include (printf "searxng.%s" $part) $ | trim) }}
+---
+{{ . }}
+{{ end -}}
+{{- end -}}
+{{- end -}}
+
+{{- if .Values.enabled }}
+{{- if .Values.providers }}
+  {{- if or .Values.engine .Values.existingSecret }}
+    {{- fail "When using providers, choose the engine by key and configure any existingSecret on that entry" }}
+  {{- end }}
+  {{- range $key, $route := .Values.providers }}
+    {{- if $route.enabled }}
+      {{- $values := mergeOverwrite (deepCopy $.Values) $route }}
+      {{- $_ := set $values "engine" (replace "-" " " $key) }}
+      {{- $name := printf "%s-%s" $.Release.Name $key }}
+      {{- include "searxng.route" (dict "Chart" $.Chart "Release" $.Release "Values" $values "name" $name "provider" $key) }}
+    {{- end }}
+  {{- end }}
+{{- else }}
+  {{/* Preserve the resource names and selectors of the original single-engine chart. */}}
+  {{- include "searxng.route" (dict "Chart" .Chart "Release" .Release "Values" .Values "name" .Release.Name) }}
+{{- end }}
+{{- end }}

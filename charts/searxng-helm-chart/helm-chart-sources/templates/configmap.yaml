@@ -1,9 +1,8 @@
-{{- if .Values.enabled }}
-{{- include "searxng.validate" . }}
+{{- define "searxng.configmap" -}}
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: {{ .Release.Name }}
+  name: {{ .name }}
   labels:
     {{- include "searxng.labels" . | nindent 4 }}
 data:

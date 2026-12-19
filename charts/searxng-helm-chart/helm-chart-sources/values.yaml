@@ -14,7 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-# Enabling the service requires a provider, an existing Secret and a proxy.
+# A release can own several private services, one per enabled provider.
 enabled: false
 
 # Use the same digest when mirroring the upstream image.
@@ -23,7 +23,11 @@ image:
   digest: sha256:fef6fc765bbf465797b1aa22373b0f034ed2b92943f39ded6d91ab6a7704b84d
   pullPolicy: IfNotPresent
 
-# Choose one of brave, duckduckgo, bing news, google news or wikipedia.
+# Map of brave, duckduckgo, bing-news, google-news and wikipedia.
+# Each entry requires enabled. See README.md for a two-provider example.
+providers: {}
+
+# Single-engine mode retains the original unsuffixed Service name.
 engine: ""
 # Wikipedia requires the operator contact in mailto form.
 contactUrl: ""

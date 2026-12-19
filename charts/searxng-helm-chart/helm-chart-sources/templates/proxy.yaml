@@ -1,4 +1,5 @@
-{{- if and .Values.enabled .Values.proxy.managed }}
+{{- define "searxng.proxy" -}}
+{{- if .Values.proxy.managed }}
 {{- $name := include "searxng.proxyName" . }}
 apiVersion: apps/v1
 kind: Deployment
@@ -16,7 +17,7 @@ spec:
       labels:
         {{- include "searxng.proxySelector" . | nindent 8 }}
       annotations:
-        checksum/config: {{ include (print $.Template.BasePath "/proxy-configmap.yaml") . | sha256sum | quote }}
+        checksum/config: {{ include "searxng.proxy-configmap" . | sha256sum | quote }}
     spec:
       automountServiceAccountToken: false
       securityContext:
@@ -96,4 +97,5 @@ spec:
       ports:
         - {port: 443, protocol: TCP}
     {{- include "searxng.dns" . | nindent 4 }}
+{{- end }}
 {{- end }}

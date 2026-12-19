@@ -100,6 +100,39 @@
         "type": "string",
         "format": "ipv4"
       }
+    },
+    "providers": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "brave",
+          "duckduckgo",
+          "bing-news",
+          "google-news",
+          "wikipedia"
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "properties": {
+          "enabled": {
+            "$ref": "#/properties/enabled"
+          },
+          "existingSecret": {
+            "$ref": "#/properties/existingSecret"
+          },
+          "generateSecret": {
+            "$ref": "#/properties/generateSecret"
+          },
+          "contactUrl": {
+            "$ref": "#/properties/contactUrl"
+          }
+        },
+        "additionalProperties": false
+      }
     }
   }
 }
