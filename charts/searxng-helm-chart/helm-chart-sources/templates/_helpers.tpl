@@ -1,6 +1,9 @@
 {{- define "searxng.selectorLabels" -}}
 app.kubernetes.io/name: {{ .Chart.Name }}
 app.kubernetes.io/instance: {{ .Release.Name }}
+{{- with .provider }}
+app.kubernetes.io/component: {{ . | quote }}
+{{- end }}
 {{- end }}
 
 {{- define "searxng.labels" -}}
@@ -50,7 +53,7 @@ app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
 
 {{- define "searxng.proxyName" -}}
-{{- printf "%s-proxy" .Release.Name -}}
+{{- printf "%s-proxy" .name -}}
 {{- end }}
 
 {{- define "searxng.proxyHost" -}}
@@ -64,6 +67,9 @@ app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- define "searxng.proxySelector" -}}
 app.kubernetes.io/name: searxng-proxy
 app.kubernetes.io/instance: {{ .Release.Name }}
+{{- with .provider }}
+app.kubernetes.io/component: {{ . | quote }}
+{{- end }}
 {{- end }}
 
 {{- define "searxng.proxyLabels" -}}

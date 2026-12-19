@@ -30,9 +30,9 @@ ENABLED = {
 }
 
 
-def render(**values):
+def render(*, upgrade=False, **values):
     return subprocess.run(
-        ["helm", "template", "research-search-test", str(CHART), "-f", "-"],
+        ["helm", "template", "research-search-test", str(CHART), "-f", "-", *(["--is-upgrade"] if upgrade else [])],
         input=yaml.safe_dump(values),
         text=True,
         capture_output=True,
@@ -160,6 +160,67 @@ class ResearchChartTest(unittest.TestCase):
                 squid = resources["ConfigMap", proxy]["data"]["squid.conf"]
                 self.assertIn(f"acl approved dstdomain -n {domain}\n", squid)
                 self.assertIn("http_access allow CONNECT tls_port approved\nhttp_access deny all", squid)
+
+    def bundle(self, *, brave=True, duckduckgo=True, upgrade=False):
+        rendered = render(upgrade=upgrade, enabled=True, generateSecret=True, proxy={"managed": True},
+                          providers={"brave": {"enabled": brave}, "duckduckgo": {"enabled": duckduckgo}})
+        self.assertEqual(0, rendered.returncode, rendered.stderr)
+        docs = [doc for doc in yaml.safe_load_all(rendered.stdout) if doc]
+        items = {(obj["kind"], obj["metadata"]["name"]): obj for obj in docs}
+        self.assertEqual(len(docs), len(items), "duplicate Kubernetes object")
+        return items
+
+    def test_one_release_keeps_provider_routes_separate(self):
+        items = self.bundle()
+        self.assertEqual(20, len(items))
+        release = "research-search-test"
+        destinations = {"brave": "search.brave.com", "duckduckgo": "html.duckduckgo.com"}
+        for item in items.values():
+            self.assertEqual(release, item["metadata"]["labels"]["app.kubernetes.io/instance"])
+        for engine, domain in destinations.items():
+            name = f"{release}-{engine}"
+            proxy = name + "-proxy"
+            for resource in (name, proxy):
+                selector = items["Service", resource]["spec"]["selector"]
+                self.assertEqual(selector, items["NetworkPolicy", resource]["spec"]["podSelector"]["matchLabels"])
+                self.assertEqual(selector, items["Deployment", resource]["spec"]["selector"]["matchLabels"])
+                matches = [n for (k, n), obj in items.items() if k == "Deployment"
+                           and selector.items() <= obj["spec"]["template"]["metadata"]["labels"].items()]
+                self.assertEqual([resource], matches)
+            allowed = items["NetworkPolicy", name]["spec"]["egress"][0]["to"]
+            self.assertEqual([{"podSelector": {"matchLabels": items["Service", proxy]["spec"]["selector"]}}], allowed)
+            callers = items["NetworkPolicy", proxy]["spec"]["ingress"][0]["from"]
+            self.assertEqual([{"podSelector": {"matchLabels": items["Service", name]["spec"]["selector"]}}], callers)
+            config = yaml.safe_load(items["ConfigMap", name]["data"]["settings.yml"])
+            self.assertEqual([engine], config["use_default_settings"]["engines"]["keep_only"])
+            self.assertEqual({"all://": [f"http://{proxy}:3128"]}, config["outgoing"]["proxies"])
+            squid = items["ConfigMap", proxy]["data"]["squid.conf"]
+            self.assertEqual([domain], [host for host in destinations.values() if host in squid])
+            app = items["Deployment", name]["spec"]["template"]["spec"]
+            self.assertEqual(name, app["containers"][0]["env"][0]["valueFrom"]["secretKeyRef"]["name"])
+            self.assertEqual(name, app["volumes"][0]["configMap"]["name"])
+            eso = items["ExternalSecret", name]["spec"]
+            self.assertEqual(name, eso["target"]["name"])
+            self.assertEqual(name, eso["dataFrom"][0]["sourceRef"]["generatorRef"]["name"])
+            self.assertIn(("Password", name), items)
+
+    def test_upgrade_can_remove_either_route_without_rolling_the_other(self):
+        original = self.bundle()
+        for disabled in ("brave", "duckduckgo"):
+            remaining = self.bundle(upgrade=True, **{disabled: False})
+            self.assertEqual(10, len(remaining))
+            self.assertEqual({k: v for k, v in original.items() if disabled not in k[1]}, remaining)
+        self.assertEqual({}, self.bundle(upgrade=True, brave=False, duckduckgo=False))
+
+    def test_invalid_provider_keys_and_ambiguous_inputs_are_rejected(self):
+        one = {"brave": {"enabled": True}}
+        for changes in ({"providers": {"other": {"enabled": True}}},
+                        {"providers": {"brave": {"enabled": "false"}}},
+                        {"providers": {"brave": {"enabled": True, "engine": "duckduckgo"}}},
+                        {"engine": "brave"}, {"existingSecret": "shared", "generateSecret": False}):
+            values = {"enabled": True, "generateSecret": True, "providers": one, "proxy": {"managed": True}}
+            with self.subTest(changes=changes):
+                self.assertNotEqual(0, render(**(values | changes)).returncode)
 
     def test_refuse_ambiguous_managed_routes(self):
         for changes in ({"engine": "bing news"}, {"existingSecret": "another"},

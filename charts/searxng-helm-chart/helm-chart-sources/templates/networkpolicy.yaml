@@ -1,8 +1,8 @@
-{{- if .Values.enabled }}
+{{- define "searxng.networkpolicy" -}}
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: {{ .Release.Name }}
+  name: {{ .name }}
   labels:
     {{- include "searxng.labels" . | nindent 4 }}
 spec:

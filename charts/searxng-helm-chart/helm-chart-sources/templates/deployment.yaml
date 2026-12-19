@@ -1,8 +1,8 @@
-{{- if .Values.enabled }}
+{{- define "searxng.deployment" -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ .Release.Name }}
+  name: {{ .name }}
   labels:
     {{- include "searxng.labels" . | nindent 4 }}
 spec:
@@ -15,7 +15,7 @@ spec:
       labels:
         {{- include "searxng.selectorLabels" . | nindent 8 }}
       annotations:
-        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum | quote }}
+        checksum/config: {{ include "searxng.configmap" . | sha256sum | quote }}
     spec:
       automountServiceAccountToken: false
       securityContext:
@@ -40,7 +40,7 @@ spec:
             - name: SEARXNG_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: {{ default .Release.Name .Values.existingSecret }}
+                  name: {{ default .name .Values.existingSecret }}
                   key: secret-key
             - name: GRANIAN_WORKERS
               value: "1"
@@ -78,7 +78,7 @@ spec:
       volumes:
         - name: configuration
           configMap:
-            name: {{ .Release.Name }}
+            name: {{ .name }}
         - name: cache
           emptyDir: {}
 {{- end }}
