@@ -1,0 +1,16 @@
+apiVersion: v2
+name: searxng
+description: Private SearXNG service for a single approved search provider via an egress proxy.
+type: application
+version: "0.1.0"
+appVersion: "2026.12.19-d32e8c0b9"
+home: https://docs.searxng.org/
+sources:
+  - https://github.com/searxng/searxng
+keywords:
+  - searxng
+  - search
+  - metasearch
+maintainers:
+  - name: Prashanth Nandavanam
+    email: pn@forwardmeasure.com

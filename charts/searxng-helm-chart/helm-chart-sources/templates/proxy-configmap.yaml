@@ -1,0 +1,25 @@
+{{- if and .Values.enabled .Values.proxy.managed }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "searxng.proxyName" . }}
+  labels:
+    {{- include "searxng.proxyLabels" . | nindent 4 }}
+data:
+  squid.conf: |
+    visible_hostname {{ include "searxng.proxyName" . }}
+    http_port {{ int .Values.proxy.port }}
+    pid_filename none
+    pinger_enable off
+    access_log none
+    cache_log /dev/stderr
+    cache_store_log none
+    cache deny all
+    cache_mem 0 MB
+    forwarded_for delete
+    acl approved dstdomain -n {{ if eq .Values.engine "brave" }}search.brave.com{{ else }}html.duckduckgo.com{{ end }}
+    acl tls_port port 443
+    http_access allow CONNECT tls_port approved
+    http_access deny all
+    shutdown_lifetime 2 seconds
+{{- end }}

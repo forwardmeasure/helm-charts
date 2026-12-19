@@ -1,0 +1,59 @@
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements. See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License. You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# Enabling the service requires a provider, an existing Secret and a proxy.
+enabled: false
+
+# Use the same digest when mirroring the upstream image.
+image:
+  repository: docker.io/searxng/searxng
+  digest: sha256:fef6fc765bbf465797b1aa22373b0f034ed2b92943f39ded6d91ab6a7704b84d
+  pullPolicy: IfNotPresent
+
+# Choose one of brave, duckduckgo, bing news, google news or wikipedia.
+engine: ""
+# Wikipedia requires the operator contact in mailto form.
+contactUrl: ""
+# Name of a Secret in this namespace with a secret-key entry.
+existingSecret: ""
+# Alternative to existingSecret. Requires the External Secrets operator.
+generateSecret: false
+# Extra node-local DNS listeners for clusters using a local cache.
+dnsIPv4: []
+
+
+# podName is the app.kubernetes.io/name label on the proxy pods.
+proxy:
+  # For Brave and DuckDuckGo a private HTTPS forwarding proxy can run in this release.
+  managed: false
+  image: docker.io/ubuntu/squid@sha256:6a097f68bae708cedbabd6188d68c7e2e7a38cedd05a176e1cc0ba29e3bbe029
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      memory: 192Mi
+  namespace: ""
+  service: ""
+  podName: ""
+  port: 3128
+replicas: 1
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 512Mi
