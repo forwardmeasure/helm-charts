@@ -120,15 +120,6 @@
         "properties": {
           "enabled": {
             "$ref": "#/properties/enabled"
-          },
-          "existingSecret": {
-            "$ref": "#/properties/existingSecret"
-          },
-          "generateSecret": {
-            "$ref": "#/properties/generateSecret"
-          },
-          "contactUrl": {
-            "$ref": "#/properties/contactUrl"
           }
         },
         "additionalProperties": false

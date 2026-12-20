@@ -1,5 +1,4 @@
-{{/* Each route has its own values and selectors, with one Helm release as the owner. */}}
-{{- define "searxng.route" -}}
+{{- define "searxng.resources" -}}
 {{- include "searxng.validate" . -}}
 {{- $longest := .name -}}
 {{- if .Values.proxy.managed -}}
@@ -17,20 +16,20 @@
 {{- end -}}
 
 {{- if .Values.enabled }}
+{{- $engines := list }}
 {{- if .Values.providers }}
-  {{- if or .Values.engine .Values.existingSecret }}
-    {{- fail "When using providers, choose the engine by key and configure any existingSecret on that entry" }}
+  {{- if .Values.engine }}
+    {{- fail "Select engine or providers, never both" }}
   {{- end }}
-  {{- range $key, $route := .Values.providers }}
-    {{- if $route.enabled }}
-      {{- $values := mergeOverwrite (deepCopy $.Values) $route }}
-      {{- $_ := set $values "engine" (replace "-" " " $key) }}
-      {{- $name := printf "%s-%s" $.Release.Name $key }}
-      {{- include "searxng.route" (dict "Chart" $.Chart "Release" $.Release "Values" $values "name" $name "provider" $key) }}
+  {{- range $key, $provider := .Values.providers }}
+    {{- if $provider.enabled }}
+      {{- $engines = append $engines (replace "-" " " $key) }}
     {{- end }}
   {{- end }}
 {{- else }}
-  {{/* Preserve the resource names and selectors of the original single-engine chart. */}}
-  {{- include "searxng.route" (dict "Chart" .Chart "Release" .Release "Values" .Values "name" .Release.Name) }}
+  {{- $engines = list (required "Choose at least one approved engine" .Values.engine) }}
+{{- end }}
+{{- if $engines }}
+  {{- include "searxng.resources" (dict "Chart" .Chart "Release" .Release "Values" .Values "name" .Release.Name "engines" $engines) }}
 {{- end }}
 {{- end }}

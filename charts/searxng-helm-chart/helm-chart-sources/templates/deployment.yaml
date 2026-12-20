@@ -52,9 +52,13 @@ spec:
                 - |
                   import json, sys, urllib.request
                   with urllib.request.urlopen("http://127.0.0.1:8080/config", timeout=2) as response:
-                      engines = [row["name"] for row in json.load(response)["engines"]]
-                  sys.exit(0 if engines == [sys.argv[1]] else 1)
-                - {{ .Values.engine | quote }}
+                      engines = json.load(response)["engines"]
+                  configured = sorted(row["name"] for row in engines)
+                  defaults = [row["name"] for row in engines if row["enabled"]]
+                  sys.exit(0 if configured == sorted(sys.argv[1:]) and defaults == {{ if .Values.providers }}[]{{ else }}configured{{ end }} else 1)
+                {{- range .engines }}
+                - {{ . | quote }}
+                {{- end }}
             timeoutSeconds: 4
             periodSeconds: 15
           livenessProbe:

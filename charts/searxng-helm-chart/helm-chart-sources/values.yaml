@@ -14,7 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-# A release can own several private services, one per enabled provider.
+# Expose a single internal search endpoint for all configured providers.
 enabled: false
 
 # Use the same digest when mirroring the upstream image.
@@ -27,7 +27,7 @@ image:
 # Each entry requires enabled. See README.md for a two-provider example.
 providers: {}
 
-# Single-engine mode retains the original unsuffixed Service name.
+# Use engine for one default engine, or providers for explicit per-request selection.
 engine: ""
 # Wikipedia requires the operator contact in mailto form.
 contactUrl: ""

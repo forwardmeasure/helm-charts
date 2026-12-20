@@ -18,7 +18,7 @@ data:
     cache deny all
     cache_mem 0 MB
     forwarded_for delete
-    acl approved dstdomain -n {{ if eq .Values.engine "brave" }}search.brave.com{{ else }}html.duckduckgo.com{{ end }}
+    acl approved dstdomain -n{{ range .engines }} {{ index (dict "brave" "search.brave.com" "duckduckgo" "html.duckduckgo.com") . }}{{ end }}
     acl tls_port port 443
     http_access allow CONNECT tls_port approved
     http_access deny all
