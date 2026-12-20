@@ -5164,7 +5164,28 @@ entries:
   searxng:
   - apiVersion: v2
     appVersion: 2026.12.19-d32e8c0b9
-    created: "2026-12-19T14:35:54.523203554-05:00"
+    created: "2026-12-20T18:32:24.231085511-05:00"
+    description: A private SearXNG endpoint for queries across one or more approved
+      search providers.
+    digest: d000ee8d335b61d4ccda3cc23d6ee3984cd248c7c3a8bffb0f50ce0c15180022
+    home: https://docs.searxng.org/
+    keywords:
+    - searxng
+    - search
+    - metasearch
+    maintainers:
+    - email: pn@forwardmeasure.com
+      name: Prashanth Nandavanam
+    name: searxng
+    sources:
+    - https://github.com/searxng/searxng
+    type: application
+    urls:
+    - https://forwardmeasure.github.io/helm-charts/charts/searxng-helm-chart/searxng-0.1.2.tgz
+    version: 0.1.2
+  - apiVersion: v2
+    appVersion: 2026.12.19-d32e8c0b9
+    created: "2026-12-20T18:32:24.230821331-05:00"
     description: Private SearXNG services with isolated routes for approved search
       providers.
     digest: 859664b7af1a033187164936f4b71d4809452093151931bb24a76d808b3f5710
@@ -5185,7 +5206,7 @@ entries:
     version: 0.1.1
   - apiVersion: v2
     appVersion: 2026.12.19-d32e8c0b9
-    created: "2026-12-19T14:35:54.522878825-05:00"
+    created: "2026-12-20T18:32:24.226781126-05:00"
     description: Private SearXNG service for a single approved search provider via
       an egress proxy.
     digest: 6dcd0a06b903b6a412209e65715f50279b19662443c62a71258a7b5914c3faa8
@@ -5329,4 +5350,4 @@ entries:
     urls:
     - https://forwardmeasure.github.io/helm-charts/charts/zookeeper-cluster-helm-chart/zookeeper-1.0.1.tgz
     version: 1.0.1
-generated: "2026-12-19T14:35:54.522506602-05:00"
+generated: "2026-12-20T18:32:24.224903238-05:00"

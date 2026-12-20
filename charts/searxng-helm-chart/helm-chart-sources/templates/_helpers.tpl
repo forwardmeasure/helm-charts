@@ -1,8 +1,8 @@
 {{- define "searxng.selectorLabels" -}}
 app.kubernetes.io/name: {{ .Chart.Name }}
 app.kubernetes.io/instance: {{ .Release.Name }}
-{{- with .provider }}
-app.kubernetes.io/component: {{ . | quote }}
+{{- if .Values.providers }}
+app.kubernetes.io/component: metasearch
 {{- end }}
 {{- end }}
 
@@ -14,12 +14,16 @@ app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
 
 {{- define "searxng.validate" -}}
-{{- $engine := required "Choose one approved engine" .Values.engine -}}
+{{- range $engine := .engines -}}
 {{- if not (has $engine (list "brave" "duckduckgo" "bing news" "google news" "wikipedia")) }}
 {{- fail "Unrecognised engine for this pinned version of SearXNG" }}
 {{- end }}
-{{- if and (eq $engine "wikipedia") (not (regexMatch "^mailto:[^[:space:]@]+@[^[:space:]@]+$" .Values.contactUrl)) }}
+{{- if and (eq $engine "wikipedia") (not (regexMatch "^mailto:[^[:space:]@]+@[^[:space:]@]+$" $.Values.contactUrl)) }}
 {{- fail "Wikipedia requires an operator contactUrl in mailto: form" }}
+{{- end }}
+{{- if and $.Values.proxy.managed (not (has $engine (list "brave" "duckduckgo"))) }}
+{{- fail "The managed proxy supports Brave and DuckDuckGo" }}
+{{- end }}
 {{- end }}
 {{- $proxy := .Values.proxy -}}
 {{- if eq .Values.generateSecret (not (empty .Values.existingSecret)) }}
@@ -30,9 +34,6 @@ app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- $_ := set $labels "existingSecret" .Values.existingSecret }}
 {{- end }}
 {{- if $proxy.managed }}
-{{- if not (has $engine (list "brave" "duckduckgo")) }}
-{{- fail "The managed proxy supports Brave and DuckDuckGo" }}
-{{- end }}
 {{- if or $proxy.namespace $proxy.service $proxy.podName }}
 {{- fail "A managed proxy cannot also specify an external proxy" }}
 {{- end }}
@@ -67,8 +68,8 @@ app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- define "searxng.proxySelector" -}}
 app.kubernetes.io/name: searxng-proxy
 app.kubernetes.io/instance: {{ .Release.Name }}
-{{- with .provider }}
-app.kubernetes.io/component: {{ . | quote }}
+{{- if .Values.providers }}
+app.kubernetes.io/component: metasearch
 {{- end }}
 {{- end }}
 

@@ -1,10 +1,20 @@
 # SearXNG
 
-One Helm release manages private JSON search for the approved providers. Each enabled provider gets its own internal service, configuration, network policies and, when managed here, forwarding proxy and generated secret. Only the selected upstream is available through each service. There is no public route. The default values install no resources.
+Use one private HTTP endpoint for one or more approved providers. For a release called `research-search` in `forwardmeasure-agent-ensemble`, send a form POST to `http://research-search.forwardmeasure-agent-ensemble.svc:8080/search`. There is no public ingress.
 
-## Quick start
+## Choosing providers
 
-This example enables Brave and DuckDuckGo together. It requires an existing External Secrets Operator (ESO) with the Password generator and a cluster that enforces NetworkPolicy.
+```bash
+curl --fail --silent --show-error \
+  http://research-search.forwardmeasure-agent-ensemble.svc:8080/search \
+  --data-urlencode 'format=json' \
+  --data-urlencode 'engines=brave,duckduckgo' \
+  --data-urlencode 'q="Apache Software Foundation"'
+```
+
+Use `engines=brave` or `engines=duckduckgo` to select one. With the provider map, the engines are available for explicit selection and disabled for default category searches. Construct the selection from an authorised list. Use literal terms and disallow engine shortcuts and other control syntax in user input. SearXNG ignores unknown names. Never interpret an unconfigured recipient as a successful search. Check `unresponsive_engines` even on HTTP 200. The `engines` on a result identify the sources that returned it.
+
+## Deployment
 
 ```yaml
 enabled: true
@@ -16,31 +26,14 @@ providers:
   duckduckgo: {enabled: true}
 ```
 
-With the release name `research-search`, the two internal HTTP destinations are `research-search-brave:8080` and `research-search-duckduckgo:8080`. Install, upgrade and roll back both with the same Helm release. Setting one provider's `enabled` flag to false removes that provider's resources. Withdraw the provider from the research agent's permitted list first.
+The release contains a single search service and one internal outbound proxy. The proxy accepts traffic only from the search pods. Its allowlist includes the destinations of enabled providers only. Clients use the search service for all queries. Both workloads can be replicated. The readiness probe checks the configured engine list without contacting an upstream.
 
-The existing ESO controller generates one 64-character key per provider. To use an existing Secret for a provider, set `generateSecret: false` and `existingSecret` on its entry. The Secret must contain a `secret-key` entry. Keep secret values outside Helm configuration. The two pinned web adapters work without provider API keys. Review source terms and rate limits before enabling automated searches.
+The existing External Secrets Operator generates one key for this service. To use an existing Secret, set `generateSecret: false` and set `existingSecret` to its name. It must contain `secret-key`. Neither pinned public web adapter needs a provider API key. Review the upstream terms and rate limits before use.
 
-## Networking
+The ingress policy selects callers in the same namespace with `app.kubernetes.io/name: entity-research`. Verify NetworkPolicy enforcement and other additive policies. For node-local DNS, add the IPv4 addresses to `dnsIPv4`. The managed proxy allows HTTPS CONNECT on port 443 to the configured subset of `search.brave.com` and `html.duckduckgo.com`. It disables query logging and caching. Alternatively configure `proxy.managed: false` and set the approved proxy namespace, service, pod name label and port. External proxies must enforce the destination list. This mode also supports the keys `bing-news`, `google-news` and `wikipedia`. Set an operator contact in `contactUrl` using mailto for Wikipedia.
 
-The ingress policy selects callers in the same namespace with `app.kubernetes.io/name: entity-research`. The deployment checks the actual engine list before becoming ready. That check does not send an upstream query.
+## Upgrading from 0.1.1
 
-The managed proxy permits HTTPS CONNECT on port 443 to `search.brave.com` or `html.duckduckgo.com`, according to the provider. It has no public ingress. It disables query logging and caching. The search pod can reach that proxy and DNS. Confirm that the cluster enforces NetworkPolicy and that other additive policies do not widen access. Where node-local DNS is enabled, supply the resolver addresses in `dnsIPv4`. Each entry opens only port 53 for that IPv4 address.
+The shared endpoint replaces the provider-specific service names. Change the caller's base address when upgrading. The former per-provider secrets and settings become release-wide settings. Remove any individual secret and contact overrides before upgrading. The chart uses a distinct pod selector so that a rolling upgrade cannot send shared requests to old single-provider pods. Withdrawing a provider leaves the endpoint unchanged. Remove the provider from the agent's approved catalogue first, then disable it in the release. Disabling all providers removes the service.
 
-Alternatively set `proxy.managed: false` and provide an approved proxy's namespace, service, pod name label and port. The external proxy must enforce the permitted destination list. This mode also supports provider keys `bing-news`, `google-news` and `wikipedia`. Wikipedia requires the operator's monitored `contactUrl` in mailto form.
-
-## Single-engine compatibility
-
-Existing installations that use `engine` retain their original service name and pod selectors. The following example uses the release name for the HTTP service on port 8080. Choose either `engine` or `providers`. Before switching an existing single-engine release to the provider map, update callers to use the provider-specific destinations. Helm cannot automatically take ownership of resources installed under other release names.
-
-```yaml
-enabled: true
-engine: brave
-existingSecret: research-brave
-proxy:
-  namespace: gateways
-  service: research
-  podName: research-egress
-  port: 3128
-```
-
-Use direct connectors for registry data, court records and licensed collections.
+Existing single-engine installations that use `engine` instead of the provider map retain their service name, selectors and default engine.

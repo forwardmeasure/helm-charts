@@ -1,8 +1,8 @@
 apiVersion: v2
 name: searxng
-description: Private SearXNG services with isolated routes for approved search providers.
+description: A private SearXNG endpoint for queries across one or more approved search providers.
 type: application
-version: "0.1.1"
+version: "0.1.2"
 appVersion: "2026.12.19-d32e8c0b9"
 home: https://docs.searxng.org/
 sources:

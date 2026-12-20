@@ -9,10 +9,13 @@ data:
   settings.yml: |
     use_default_settings:
       engines:
-        keep_only: [{{ .Values.engine | quote }}]
+        keep_only: {{ .engines | toJson }}
     engines:
-      - name: {{ .Values.engine | quote }}
-        disabled: false
+      {{- range .engines }}
+      - name: {{ . | quote }}
+        # With providers, only an explicit engines selection should dispatch a query.
+        disabled: {{ not (empty $.Values.providers) }}
+      {{- end }}
     server:
       public_instance: false
       image_proxy: false
@@ -25,7 +28,7 @@ data:
           - "http://{{ include "searxng.proxyHost" . }}:{{ int .Values.proxy.port }}"
     general:
       debug: false
-      {{- if eq .Values.engine "wikipedia" }}
+      {{- if has "wikipedia" .engines }}
       contact_url: {{ .Values.contactUrl | quote }}
       {{- end }}
 {{- end }}
