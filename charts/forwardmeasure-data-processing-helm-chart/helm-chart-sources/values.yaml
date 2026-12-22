@@ -1,0 +1,169 @@
+# Default values for forwardmeasure-data-processing.
+# Published via /home/pn/Documents/code/forwardmeasure/helm-charts/publish_charts.sh
+#   ./publish_charts.sh --chart-name forwardmeasure-data-processing-helm-chart --dry-run
+
+# Primary image (used by publish_charts.sh to sync Chart.yaml appVersion).
+# Set digest to pin an immutable repository@sha256:... reference; leave empty to use tag.
+image:
+  repository: docker.io/forwardmeasure/fdp-operator
+  tag: "0.1.0-SNAPSHOT"
+  digest: ""
+  pullPolicy: IfNotPresent
+
+nameOverride: ""
+fullnameOverride: ""
+imagePullSecrets: []
+
+# Default messaging backbone (Pulsar). Kafka stays strictly opt-in.
+pulsar:
+  serviceUrl: pulsar://pulsar-broker.pulsar.svc.cluster.local:6650
+  adminUrl: http://pulsar-broker.pulsar.svc.cluster.local:8080
+
+kafka:
+  enabled: false
+  bootstrapServers: ""
+
+# DataPipeline Kubernetes operator (fdp.forwardmeasure.com/v1alpha1).
+operator:
+  enabled: true
+  replicas: 1
+  watchedNamespaces: "" # Empty defaults to .Release.Namespace
+  serviceAccount:
+    create: true
+    name: ""
+    annotations: {}
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  healthPort: 8080
+  probes:
+    startupPath: /q/health/started
+    readinessPath: /q/health/ready
+    livenessPath: /q/health/live
+  # Cloud-neutral extension points (used by helmfile overlays for secret-rotation rollouts,
+  # Azure Workload Identity pod labels, custom CA bundles, or optional cloud DB proxy sidecars).
+  podAnnotations: {}
+  podLabels: {}
+  extraVolumeMounts: []
+  extraVolumes: []
+  extraSidecars: []
+  env: {}
+
+# Contract-first Launcher REST API (Quarkus, Spring, or Micronaut binding image).
+launcher:
+  enabled: true
+  replicas: 2
+  image:
+    repository: docker.io/forwardmeasure/fdp-launcher
+    tag: "" # Defaults to .Values.image.tag / .Chart.AppVersion
+    digest: ""
+    pullPolicy: IfNotPresent
+  serviceAccount:
+    create: true
+    name: ""
+    annotations: {}
+  service:
+    type: ClusterIP
+    port: 8080
+  resources:
+    requests:
+      cpu: 200m
+      memory: 384Mi
+    limits:
+      cpu: "1"
+      memory: 768Mi
+  # AuthZEN PDP / OIDC configuration (secret values must come from existingSecret).
+  authzen:
+    issuer: ""
+    clientId: fdp-launcher
+    existingSecret: ""
+    clientSecretKey: AUTHZEN_CLIENT_SECRET
+  # PostgreSQL datasource (credentials must come from existingSecret).
+  database:
+    jdbcUrl: ""
+    existingSecret: ""
+    usernameKey: DB_USERNAME
+    passwordKey: DB_PASSWORD
+  probes:
+    readinessPath: /q/health/ready
+    livenessPath: /q/health/live
+  podAnnotations: {}
+  podLabels: {}
+  extraVolumeMounts: []
+  extraVolumes: []
+  extraSidecars: []
+  env: {}
+
+# Optional Liquibase schema migration hook Job (disabled by default).
+migrations:
+  enabled: false
+  image:
+    repository: docker.io/forwardmeasure/fdp-migrations
+    tag: "" # Defaults to .Values.image.tag / .Chart.AppVersion
+    digest: ""
+    pullPolicy: IfNotPresent
+  backoffLimit: 2
+  podAnnotations: {}
+  podLabels: {}
+  extraInitContainers: [] # Use native sidecars (restartPolicy: Always) for optional DB proxies
+  extraVolumeMounts: []
+  extraVolumes: []
+  resources:
+    requests:
+      cpu: 100m
+      memory: 192Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+# Pipeline execution runner images & service accounts.
+runners:
+  serviceAccount:
+    create: true
+    name: ""
+    annotations: {}
+  flink:
+    enabled: true
+    # Custom or upstream Flink 2.2 runner image executed by FlinkDeployment / Job.
+    image: docker.io/forwardmeasure/fdp-flink-runner:0.1.0-SNAPSHOT
+    digest: ""
+    version: v2_2
+  spark:
+    # Enable when dispatching batch/structured-streaming pipelines to custom Spark 4.2 images on Kubernetes.
+    enabled: false
+    image: docker.io/forwardmeasure/fdp-spark-runner:0.1.0-SNAPSHOT
+    digest: ""
+    executorImage: "" # Defaults to runners.spark.image when empty
+    executorDigest: "" # Defaults to runners.spark.digest when empty
+    master: k8s://https://kubernetes.default.svc
+    # Grants namespace-scoped driver permissions to manage executor pods/services/configmaps.
+    rbac:
+      create: true
+    s3:
+      enabled: false
+      endpoint: ""
+      pathStyleAccess: true
+      sslEnabled: false
+      existingSecret: ""
+    extraConfig: {}
+
+# Read-only ClusterRole for CRD discovery (never grants cluster-wide writes).
+rbac:
+  create: true
+  createCrdReaderClusterRole: true
+
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: true

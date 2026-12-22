@@ -1,0 +1,142 @@
+{{- if .Values.operator.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "fdp.fullname" . }}-operator
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "fdp.componentLabels" (dict "root" . "component" "operator") | nindent 4 }}
+spec:
+  replicas: {{ .Values.operator.replicas }}
+  selector:
+    matchLabels:
+      {{- include "fdp.selectorLabels" (dict "root" . "component" "operator") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "fdp.componentLabels" (dict "root" . "component" "operator") | nindent 8 }}
+        {{- with .Values.operator.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- with .Values.operator.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      serviceAccountName: {{ include "fdp.operatorServiceAccountName" . }}
+      automountServiceAccountToken: true
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: fdp-operator
+          image: {{ include "fdp.operatorImage" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.operator.healthPort }}
+              protocol: TCP
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: FDP_WATCHED_NAMESPACES
+              value: {{ default .Release.Namespace .Values.operator.watchedNamespaces | quote }}
+            - name: FDP_RUNNER_SERVICE_ACCOUNT
+              value: {{ include "fdp.runnerServiceAccountName" . | quote }}
+            - name: FDP_PULSAR_SERVICE_URL
+              value: {{ .Values.pulsar.serviceUrl | quote }}
+            - name: FDP_PULSAR_ADMIN_URL
+              value: {{ .Values.pulsar.adminUrl | quote }}
+            {{- if .Values.kafka.enabled }}
+            - name: FDP_KAFKA_BOOTSTRAP_SERVERS
+              value: {{ .Values.kafka.bootstrapServers | quote }}
+            {{- end }}
+            {{- if .Values.runners.flink.enabled }}
+            - name: FDP_FLINK_RUNNER_IMAGE
+              value: {{ include "fdp.flinkRunnerImage" . | quote }}
+            - name: FDP_FLINK_VERSION
+              value: {{ .Values.runners.flink.version | quote }}
+            {{- end }}
+            {{- if .Values.runners.spark.enabled }}
+            - name: FDP_SPARK_ENABLED
+              value: "true"
+            - name: FDP_SPARK_RUNNER_IMAGE
+              value: {{ include "fdp.sparkRunnerImage" . | quote }}
+            - name: FDP_SPARK_EXECUTOR_IMAGE
+              value: {{ include "fdp.sparkExecutorImage" . | quote }}
+            - name: FDP_SPARK_MASTER
+              value: {{ .Values.runners.spark.master | quote }}
+            {{- if .Values.runners.spark.s3.enabled }}
+            - name: FDP_SPARK_S3_ENDPOINT
+              value: {{ .Values.runners.spark.s3.endpoint | quote }}
+            - name: FDP_SPARK_S3_PATH_STYLE_ACCESS
+              value: {{ .Values.runners.spark.s3.pathStyleAccess | quote }}
+            - name: FDP_SPARK_S3_SSL_ENABLED
+              value: {{ .Values.runners.spark.s3.sslEnabled | quote }}
+            {{- end }}
+            {{- range $k, $v := .Values.runners.spark.extraConfig }}
+            - name: {{ $k }}
+              value: {{ $v | quote }}
+            {{- end }}
+            {{- end }}
+            {{- range $k, $v := .Values.operator.env }}
+            - name: {{ $k }}
+              value: {{ $v | quote }}
+            {{- end }}
+          {{- if and .Values.runners.spark.enabled .Values.runners.spark.s3.enabled .Values.runners.spark.s3.existingSecret }}
+          envFrom:
+            - secretRef:
+                name: {{ .Values.runners.spark.s3.existingSecret }}
+          {{- end }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            {{- with .Values.operator.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          resources:
+            {{- toYaml .Values.operator.resources | nindent 12 }}
+          startupProbe:
+            httpGet:
+              path: {{ .Values.operator.probes.startupPath }}
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 12
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.operator.probes.readinessPath }}
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.operator.probes.livenessPath }}
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+        {{- with .Values.operator.extraSidecars }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 100Mi
+        {{- with .Values.operator.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+{{- end }}

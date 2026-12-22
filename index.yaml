@@ -514,6 +514,29 @@ entries:
     urls:
     - https://forwardmeasure.github.io/helm-charts/charts/docling-serve-helm-chart/docling-serve-0.0.3.tgz
     version: 0.0.3
+  forwardmeasure-data-processing:
+  - apiVersion: v2
+    appVersion: 0.1.0-SNAPSHOT
+    created: "2026-12-22T17:34:03.88262315-05:00"
+    description: Kube-native unified batch, streaming, and CEP data-processing platform
+      (DataPipeline CRD, operator, launcher API, and Flink/Spark runner configuration)
+    digest: 06ae23e7d943435cecbcbcc85d5ed18589ed8ddef635a95c0ab4d467d45a30fc
+    home: https://github.com/forwardmeasure/forwardmeasure-data-processing
+    keywords:
+    - forwardmeasure
+    - apache-beam
+    - apache-flink
+    - apache-spark
+    - apache-pulsar
+    - cep
+    - operator
+    name: forwardmeasure-data-processing
+    sources:
+    - https://github.com/forwardmeasure/forwardmeasure-data-processing
+    type: application
+    urls:
+    - https://forwardmeasure.github.io/helm-charts/charts/forwardmeasure-data-processing-helm-chart/forwardmeasure-data-processing-0.1.1.tgz
+    version: 0.1.1
   geocoding:
   - apiVersion: v2
     appVersion: 5.3.2
@@ -5350,4 +5373,4 @@ entries:
     urls:
     - https://forwardmeasure.github.io/helm-charts/charts/zookeeper-cluster-helm-chart/zookeeper-1.0.1.tgz
     version: 1.0.1
-generated: "2026-12-20T18:32:24.224903238-05:00"
+generated: "2026-12-22T17:34:03.881900304-05:00"

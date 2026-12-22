@@ -1,0 +1,120 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: datapipelines.fdp.forwardmeasure.com
+  annotations:
+    app.kubernetes.io/part-of: forwardmeasure-data-processing
+spec:
+  group: fdp.forwardmeasure.com
+  names:
+    kind: DataPipeline
+    listKind: DataPipelineList
+    plural: datapipelines
+    singular: datapipeline
+    shortNames:
+      - dp
+  scope: Namespaced
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      subresources:
+        status: {}
+      additionalPrinterColumns:
+        - name: Tenant
+          type: string
+          jsonPath: .spec.tenantId
+        - name: Mode
+          type: string
+          jsonPath: .spec.executionMode
+        - name: Backend
+          type: string
+          jsonPath: .status.loweringBackend
+        - name: Phase
+          type: string
+          jsonPath: .status.phase
+        - name: Target
+          type: string
+          jsonPath: .status.targetName
+        - name: Age
+          type: date
+          jsonPath: .metadata.creationTimestamp
+      schema:
+        openAPIV3Schema:
+          type: object
+          description: >-
+            Kube-native DataPipeline resource reconciled into a batch/v1 Job (BOUNDED)
+            or flink.apache.org/v1beta1 FlinkDeployment (CONTINUOUS).
+          required:
+            - spec
+          properties:
+            spec:
+              type: object
+              required:
+                - tenantId
+                - pipelineYaml
+              properties:
+                tenantId:
+                  type: string
+                  minLength: 1
+                  description: Owning tenant identifier.
+                executionMode:
+                  type: string
+                  enum:
+                    - BOUNDED
+                    - CONTINUOUS
+                  default: BOUNDED
+                  description: Unified execution mode selector.
+                delivery:
+                  type: string
+                  enum:
+                    - AT_LEAST_ONCE
+                    - EXACTLY_ONCE
+                  default: EXACTLY_ONCE
+                  description: Processing delivery guarantee.
+                parallelism:
+                  type: integer
+                  format: int32
+                  minimum: 1
+                  default: 2
+                  description: Requested runner parallelism.
+                imageRef:
+                  type: string
+                  description: Custom runner container image reference (Flink or Spark).
+                dlqOutput:
+                  type: string
+                  minLength: 1
+                  default: dlq
+                  description: Dead-letter output name for contract violations.
+                maxErrorRatio:
+                  type: number
+                  format: double
+                  minimum: 0.0
+                  maximum: 1.0
+                  default: 0.01
+                  description: Maximum tolerable error ratio before failing the pipeline.
+                pipelineYaml:
+                  type: string
+                  minLength: 1
+                  description: Beam YAML 1.2 pipeline specification validated by FdpPlanner.
+            status:
+              type: object
+              properties:
+                phase:
+                  type: string
+                  description: Reconciliation phase (Ready, Invalid).
+                observedDigest:
+                  type: string
+                  description: Canonical SHA-256 digest of the last reconciled spec.
+                targetKind:
+                  type: string
+                  description: Reconciled workload kind (Job or FlinkDeployment).
+                targetName:
+                  type: string
+                  description: Reconciled workload resource name.
+                loweringBackend:
+                  type: string
+                  description: Selected execution/lowering backend.
+                message:
+                  type: string
+                  description: Human-readable status or validation failure message.

@@ -1,0 +1,18 @@
+{{- if .Values.launcher.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "fdp.fullname" . }}-launcher
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "fdp.componentLabels" (dict "root" . "component" "launcher") | nindent 4 }}
+spec:
+  type: {{ .Values.launcher.service.type }}
+  selector:
+    {{- include "fdp.selectorLabels" (dict "root" . "component" "launcher") | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.launcher.service.port }}
+      targetPort: http
+      protocol: TCP
+{{- end }}
