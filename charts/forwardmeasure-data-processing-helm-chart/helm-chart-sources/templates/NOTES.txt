@@ -1,0 +1,19 @@
+forwardmeasure-data-processing has been deployed to namespace {{ .Release.Namespace }}.
+
+CRD installed:
+  - datapipelines.fdp.forwardmeasure.com (v1alpha1, short name: dp)
+
+{{- if .Values.launcher.enabled }}
+Launcher REST API service:
+  http://{{ include "fdp.fullname" . }}-launcher.{{ .Release.Namespace }}.svc.cluster.local:{{ .Values.launcher.service.port }}
+{{- end }}
+
+{{- if .Values.operator.enabled }}
+Operator watching namespace(s): {{ default .Release.Namespace .Values.operator.watchedNamespaces }}
+{{- end }}
+
+{{- if .Values.runners.spark.enabled }}
+Custom Spark runner enabled:
+  Driver image:   {{ .Values.runners.spark.image }}
+  Executor image: {{ include "fdp.sparkExecutorImage" . }}
+{{- end }}

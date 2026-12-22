@@ -1,0 +1,135 @@
+{{- if .Values.rbac.create }}
+# Deliberately namespace-scoped least-privilege RBAC for DataPipeline reconciliation.
+# Only read-only CRD discovery uses a ClusterRole.
+{{- if .Values.operator.enabled }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "fdp.fullname" . }}-operator
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "fdp.componentLabels" (dict "root" . "component" "operator") | nindent 4 }}
+rules:
+  - apiGroups: ["fdp.forwardmeasure.com"]
+    resources: ["datapipelines", "datapipelines/status"]
+    verbs: ["get", "list", "watch", "patch", "update"]
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["create", "delete", "get", "list", "patch", "update", "watch"]
+  - apiGroups: ["flink.apache.org"]
+    resources: ["flinkdeployments", "flinkdeployments/status"]
+    verbs: ["create", "delete", "get", "list", "patch", "update", "watch"]
+  - apiGroups: [""]
+    resources: ["configmaps", "events", "pods"]
+    verbs: ["create", "delete", "get", "list", "patch", "update", "watch"]
+  - apiGroups: ["coordination.k8s.io"]
+    resources: ["leases"]
+    verbs: ["get", "create", "update", "patch", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "fdp.fullname" . }}-operator
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "fdp.componentLabels" (dict "root" . "component" "operator") | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "fdp.fullname" . }}-operator
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "fdp.operatorServiceAccountName" . }}
+    namespace: {{ .Release.Namespace }}
+{{- end }}
+---
+{{- if and .Values.launcher.enabled .Values.operator.enabled }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "fdp.fullname" . }}-launcher
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "fdp.componentLabels" (dict "root" . "component" "launcher") | nindent 4 }}
+rules:
+  - apiGroups: ["fdp.forwardmeasure.com"]
+    resources: ["datapipelines", "datapipelines/status"]
+    verbs: ["create", "delete", "get", "list", "patch", "update", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "fdp.fullname" . }}-launcher
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "fdp.componentLabels" (dict "root" . "component" "launcher") | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "fdp.fullname" . }}-launcher
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "fdp.launcherServiceAccountName" . }}
+    namespace: {{ .Release.Namespace }}
+{{- end }}
+---
+{{- if and .Values.runners.spark.enabled .Values.runners.spark.rbac.create }}
+# Minimum permissions required for custom Spark on Kubernetes drivers to spawn executor pods.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "fdp.fullname" . }}-spark-driver
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "fdp.componentLabels" (dict "root" . "component" "runner") | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "services", "configmaps", "persistentvolumeclaims"]
+    verbs: ["create", "delete", "deletecollection", "get", "list", "patch", "update", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "fdp.fullname" . }}-spark-driver
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "fdp.componentLabels" (dict "root" . "component" "runner") | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "fdp.fullname" . }}-spark-driver
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "fdp.runnerServiceAccountName" . }}
+    namespace: {{ .Release.Namespace }}
+{{- end }}
+---
+{{- if and .Values.operator.enabled .Values.rbac.createCrdReaderClusterRole }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ include "fdp.fullname" . }}-crd-reader
+  labels:
+    {{- include "fdp.componentLabels" (dict "root" . "component" "operator") | nindent 4 }}
+rules:
+  - apiGroups: ["apiextensions.k8s.io"]
+    resourceNames: ["datapipelines.fdp.forwardmeasure.com"]
+    resources: ["customresourcedefinitions"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ include "fdp.fullname" . }}-crd-reader
+  labels:
+    {{- include "fdp.componentLabels" (dict "root" . "component" "operator") | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ include "fdp.fullname" . }}-crd-reader
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "fdp.operatorServiceAccountName" . }}
+    namespace: {{ .Release.Namespace }}
+{{- end }}
+{{- end }}
