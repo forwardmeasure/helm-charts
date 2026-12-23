@@ -88,6 +88,13 @@ launcher:
     existingSecret: ""
     usernameKey: DB_USERNAME
     passwordKey: DB_PASSWORD
+  # Durable DataPipeline CR dispatcher loop (maps to fdp.dispatch.*).
+  dispatch:
+    enabled: false
+    namespace: "" # Defaults to .Release.Namespace when enabled
+    runnerImage: "" # Defaults to pinned fdp.flinkRunnerImage
+    pollInterval: PT2S
+    batchSize: 20
   probes:
     readinessPath: /q/health/ready
     livenessPath: /q/health/live
@@ -107,6 +114,12 @@ migrations:
     digest: ""
     pullPolicy: IfNotPresent
   backoffLimit: 10
+  # Administrator credentials for standalone OSS installs (creates/rotates the runtime role,
+  # creates the fdp schema, runs Liquibase, and grants least-privilege DML).
+  adminSecret:
+    existingSecret: ""
+    usernameKey: username
+    passwordKey: password
   podAnnotations: {}
   podLabels: {}
   extraInitContainers: [] # Use native sidecars (restartPolicy: Always) for optional DB proxies

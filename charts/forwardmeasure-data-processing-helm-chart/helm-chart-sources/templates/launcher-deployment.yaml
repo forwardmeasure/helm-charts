@@ -81,6 +81,20 @@ spec:
                   name: {{ .Values.launcher.database.existingSecret }}
                   key: {{ .Values.launcher.database.passwordKey }}
             {{- end }}
+            {{- if .Values.launcher.dispatch }}
+            - name: FDP_DISPATCH_ENABLED
+              value: {{ .Values.launcher.dispatch.enabled | quote }}
+            {{- if .Values.launcher.dispatch.enabled }}
+            - name: FDP_DISPATCH_NAMESPACE
+              value: {{ default .Release.Namespace .Values.launcher.dispatch.namespace | quote }}
+            - name: FDP_DISPATCH_RUNNER_IMAGE
+              value: {{ default (include "fdp.flinkRunnerImage" .) .Values.launcher.dispatch.runnerImage | quote }}
+            - name: FDP_DISPATCH_POLL_INTERVAL
+              value: {{ default "PT2S" .Values.launcher.dispatch.pollInterval | quote }}
+            - name: FDP_DISPATCH_BATCH_SIZE
+              value: {{ default 20 .Values.launcher.dispatch.batchSize | quote }}
+            {{- end }}
+            {{- end }}
             {{- range $k, $v := .Values.launcher.env }}
             - name: {{ $k }}
               value: {{ $v | quote }}
