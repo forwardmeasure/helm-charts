@@ -106,7 +106,6 @@ migrations:
     tag: "" # Defaults to .Values.image.tag / .Chart.AppVersion
     digest: ""
     pullPolicy: IfNotPresent
-  backoffLimit: 2
   podAnnotations: {}
   podLabels: {}
   extraInitContainers: [] # Use native sidecars (restartPolicy: Always) for optional DB proxies
