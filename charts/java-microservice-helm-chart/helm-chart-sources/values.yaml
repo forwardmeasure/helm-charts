@@ -44,7 +44,7 @@ http:
 # ------------------------------------------------------------------------------
 # The platform's one setting for a dependency that fails or cannot be reached (a
 # peer service down or answering 5xx, a refused connection, storage, a search
-# index): forwardmeasure-platform-dependency-retry's DependencyRetry. A call safe
+# index): forwardmeasure-core-dependency-retry's DependencyRetry. A call safe
 # to repeat is tried up to attempts times, waiting initialBackoff after the first
 # failure, each wait multiplier times the one before, at most maximumBackoff, each
 # up to jitter of it shorter at random; after the last attempt the work fails by
