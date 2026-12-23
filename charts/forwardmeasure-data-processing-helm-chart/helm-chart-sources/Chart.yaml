@@ -2,7 +2,7 @@ apiVersion: v2
 name: forwardmeasure-data-processing
 description: Kube-native unified batch, streaming, and CEP data-processing platform (DataPipeline CRD, operator, launcher API, and Flink/Spark runner configuration)
 type: application
-version: "0.1.1"
+version: "0.1.2"
 appVersion: "0.1.0-SNAPSHOT"
 home: https://github.com/forwardmeasure/forwardmeasure-data-processing
 sources:

@@ -46,6 +46,17 @@ spec:
             - name: FDP_DB_JDBC_URL
               value: {{ .Values.launcher.database.jdbcUrl | quote }}
             {{- end }}
+            {{- $adminSecret := required "migrations.adminSecret.existingSecret is required when migrations.enabled=true" .Values.migrations.adminSecret.existingSecret }}
+            - name: FDP_MIGRATIONS_DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $adminSecret }}
+                  key: {{ .Values.migrations.adminSecret.usernameKey }}
+            - name: FDP_MIGRATIONS_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $adminSecret }}
+                  key: {{ .Values.migrations.adminSecret.passwordKey }}
             {{- if .Values.launcher.database.existingSecret }}
             - name: DB_USERNAME
               valueFrom:
