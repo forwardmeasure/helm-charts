@@ -1,0 +1,91 @@
+{{- $imageRef := printf "%s:%s" .Values.image.repository .Values.image.tag }}
+{{- if .Values.image.digest }}
+{{- $imageRef = printf "%s:%s@%s" .Values.image.repository .Values.image.tag .Values.image.digest }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openworkflow-operator
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: openworkflow-operator
+    app.kubernetes.io/part-of: openworkflow
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: openworkflow-operator
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: openworkflow-operator
+        app.kubernetes.io/part-of: openworkflow
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      serviceAccountName: {{ .Values.serviceAccount.name }}
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: operator
+          image: {{ $imageRef | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - name: http
+              containerPort: {{ .Values.healthPort }}
+          env:
+            - name: OPENWORKFLOW_OPERATOR_HEALTH_PORT
+              value: {{ .Values.healthPort | quote }}
+            - name: OPENWORKFLOW_OPERATOR_LEASE_NAME
+              value: {{ .Values.leaseName | quote }}
+            - name: OPENWORKFLOW_OPERATOR_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: OPENWORKFLOW_OPERATOR_REQUIRE_IMAGE_DIGESTS
+              value: {{ .Values.requireImageDigests | quote }}
+          livenessProbe:
+            httpGet:
+              path: /q/health/live
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /q/health/ready
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            {{- with .Values.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        {{- with .Values.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
