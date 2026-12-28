@@ -2,6 +2,7 @@
 {{- if and .enabled (eq (.deploymentMode | default "knative") "deployment") }}
 {{- include "java-microservice.validateService" (dict "service" . "root" $) }}
 {{- $scaling := .scaling | default (dict) }}
+{{- $autoscaler := $scaling.autoscaler | default "none" }}
 {{- $minReplicas := 1 }}
 {{- if hasKey $scaling "initialReplicas" }}
 {{- $minReplicas = $scaling.initialReplicas }}
@@ -28,7 +29,9 @@ metadata:
     {{- $hookAnnotations | nindent 4 }}
   {{- end }}
 spec:
+  {{- if eq $autoscaler "none" }}
   replicas: {{ $minReplicas }}
+  {{- end }}
   {{- with .strategy }}
   strategy:
     {{- toYaml . | nindent 4 }}

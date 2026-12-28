@@ -629,8 +629,8 @@ Usage: include "java-microservice.initContainers" (dict "service" . "root" $)
 {{- $root := .root -}}
 {{- $liquibaseEnabled := include "java-microservice.liquibaseWaitEnabled" (dict "service" $svc "root" $root) -}}
 {{- $hasCustomInit := and $svc.initContainers (gt (len $svc.initContainers) 0) -}}
-{{- $isFiniteJobMode := has ($svc.deploymentMode | default "knative") (list "scaledJob" "job" "cronJob") -}}
-{{- $cloudSqlProxyAsNativeSidecar := and $isFiniteJobMode $svc.cloudSqlProxy $svc.cloudSqlProxy.enabled -}}
+{{- $isNativeSidecarMode := has ($svc.deploymentMode | default "knative") (list "deployment" "scaledJob" "job" "cronJob") -}}
+{{- $cloudSqlProxyAsNativeSidecar := and $isNativeSidecarMode $svc.cloudSqlProxy $svc.cloudSqlProxy.enabled -}}
 {{- if or (eq $liquibaseEnabled "true") $hasCustomInit $cloudSqlProxyAsNativeSidecar }}
 initContainers:
   {{- if $cloudSqlProxyAsNativeSidecar }}
@@ -1099,7 +1099,7 @@ Usage: include "java-microservice.cloudSqlProxySidecar" (dict "service" . "root"
 {{- $svc := .service -}}
 {{- $root := .root -}}
 {{- $deploymentMode := $svc.deploymentMode | default "knative" -}}
-{{- if and (not (has $deploymentMode (list "scaledJob" "job" "cronJob"))) $svc.cloudSqlProxy $svc.cloudSqlProxy.enabled }}
+{{- if and (not (has $deploymentMode (list "deployment" "scaledJob" "job" "cronJob"))) $svc.cloudSqlProxy $svc.cloudSqlProxy.enabled }}
 {{- $proxy := $root.Values.cloudSqlProxy }}
 - name: cloud-sql-proxy
   image: {{ include "java-microservice.cloudSqlProxyImageRef" $proxy }}
