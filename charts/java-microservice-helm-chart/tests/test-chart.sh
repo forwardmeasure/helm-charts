@@ -214,6 +214,51 @@ if awk '/^# Deployment: emptydir-fixture$/,/^---$/' "${gaps_render}" | matches_r
   exit 1
 fi
 
+# Gap 10: topologySpreadConstraints, per-probe port/delay overrides, and opt-in
+# NetworkPolicy render only on services that configure them.
+pekko_deploy() { awk '/^# Deployment: pekko-hardened-fixture$/,/^---$/' "${gaps_render}"; }
+pekko_np() { awk '/^# NetworkPolicy: pekko-hardened-fixture$/,/^---$/' "${gaps_render}"; }
+if ! pekko_deploy | matches_render '^      topologySpreadConstraints:$'; then
+  echo "topologySpreadConstraints must render on Deployment pod spec" >&2
+  exit 1
+fi
+if ! pekko_deploy | matches_render 'topologyKey: topology\.kubernetes\.io/zone'; then
+  echo "topologySpreadConstraints must preserve AZ topologyKey" >&2
+  exit 1
+fi
+if awk '/^# Deployment: emptydir-fixture$/,/^---$/' "${gaps_render}" | matches_render 'topologySpreadConstraints:'; then
+  echo "a service without topologySpreadConstraints must not render them" >&2
+  exit 1
+fi
+if ! pekko_deploy | awk '/startupProbe:/,0' | matches_render 'port: 8558'; then
+  echo "probes.startupPort must override startupProbe httpGet port" >&2
+  exit 1
+fi
+if ! pekko_deploy | awk '/startupProbe:/,0' | matches_render 'initialDelaySeconds: 0'; then
+  echo "probes.startupInitialDelaySeconds: 0 must not fall back to default 10" >&2
+  exit 1
+fi
+if ! pekko_deploy | awk '/livenessProbe:/,/readinessProbe:/' | matches_render 'port: 8558'; then
+  echo "probes.livenessPort must override livenessProbe httpGet port" >&2
+  exit 1
+fi
+if ! pekko_deploy | awk '/readinessProbe:/,/startupProbe:/' | matches_render 'port: 8080'; then
+  echo "probes.readinessPort must keep readinessProbe on port 8080" >&2
+  exit 1
+fi
+if ! pekko_np | matches_render '^kind: NetworkPolicy$'; then
+  echo "networkPolicy.enabled: true must render a NetworkPolicy" >&2
+  exit 1
+fi
+if ! pekko_np | matches_render 'port: 25520'; then
+  echo "NetworkPolicy must render peer Artery port rule" >&2
+  exit 1
+fi
+if grep -q '^# NetworkPolicy: emptydir-fixture$' "${gaps_render}"; then
+  echo "a service without networkPolicy.enabled must not render a NetworkPolicy" >&2
+  exit 1
+fi
+
 # ---------------------------------------------------------------------------
 # deploymentMode: cronJob - scheduled, recurring finite work whose every run
 # is exactly the Job deploymentMode: job renders.

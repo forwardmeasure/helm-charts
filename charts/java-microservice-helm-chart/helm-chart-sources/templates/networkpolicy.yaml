@@ -1,0 +1,53 @@
+{{- range (include "java-microservice.normalizedServices" . | fromYamlArray) }}
+{{- if and .enabled (eq (.deploymentMode | default "knative") "deployment") }}
+{{- $np := .networkPolicy | default (dict) }}
+{{- if $np.enabled }}
+{{- $policyTypes := $np.policyTypes | default (list) }}
+{{- if not $policyTypes }}
+{{- if hasKey $np "ingress" }}{{- $policyTypes = append $policyTypes "Ingress" }}{{- end }}
+{{- if hasKey $np "egress" }}{{- $policyTypes = append $policyTypes "Egress" }}{{- end }}
+{{- end }}
+{{- if not $policyTypes }}
+{{- fail (printf "service '%s' networkPolicy.enabled requires ingress, egress, or policyTypes" .name) }}
+{{- end }}
+---
+# ---------------------------------------------------------------------------
+# NetworkPolicy: {{ .name }}
+# Rendered only when services.<name>.networkPolicy.enabled: true.
+# Scoped to this service's own Deployment selector labels so cluster-internal
+# ports (for example Pekko Artery and Management) can be restricted to peer
+# workloads without affecting other services in the namespace.
+# ---------------------------------------------------------------------------
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $np.name | default .name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "java-microservice.serviceLabels" (dict "service" . "root" $) | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: {{ .name }}
+      java-microservice/family: {{ $.Release.Name }}
+  policyTypes:
+    {{- toYaml $policyTypes | nindent 4 }}
+  {{- if hasKey $np "ingress" }}
+  {{- if $np.ingress }}
+  ingress:
+    {{- toYaml $np.ingress | nindent 4 }}
+  {{- else }}
+  ingress: []
+  {{- end }}
+  {{- end }}
+  {{- if hasKey $np "egress" }}
+  {{- if $np.egress }}
+  egress:
+    {{- toYaml $np.egress | nindent 4 }}
+  {{- else }}
+  egress: []
+  {{- end }}
+  {{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

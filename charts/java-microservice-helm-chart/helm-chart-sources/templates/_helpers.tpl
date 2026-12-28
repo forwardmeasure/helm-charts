@@ -1057,28 +1057,35 @@ Usage: include "java-microservice.mainContainer" (dict "service" . "root" $)
     {{- $containerSecurityContext | nindent 4 }}
   {{- end }}
   {{- if eq (include "java-microservice.probesEnabled" (dict "service" $svc "root" $root)) "true" }}
+  {{- $defaultPort := $svc.port | default 8080 }}
+  {{- $livenessDelay := 30 }}
+  {{- if hasKey $probes "livenessInitialDelaySeconds" }}{{- $livenessDelay = $probes.livenessInitialDelaySeconds }}{{- else if hasKey $probes "initialDelaySeconds" }}{{- $livenessDelay = $probes.initialDelaySeconds }}{{- end }}
+  {{- $readinessDelay := 10 }}
+  {{- if hasKey $probes "readinessInitialDelaySeconds" }}{{- $readinessDelay = $probes.readinessInitialDelaySeconds }}{{- else if hasKey $probes "initialDelaySeconds" }}{{- $readinessDelay = $probes.initialDelaySeconds }}{{- end }}
+  {{- $startupDelay := 10 }}
+  {{- if hasKey $probes "startupInitialDelaySeconds" }}{{- $startupDelay = $probes.startupInitialDelaySeconds }}{{- else if hasKey $probes "initialDelaySeconds" }}{{- $startupDelay = $probes.initialDelaySeconds }}{{- end }}
   livenessProbe:
     httpGet:
       path: {{ $probes.liveness | default $probeDefaults.liveness }}
-      port: {{ $svc.port | default 8080 }}
-    initialDelaySeconds: {{ $probes.initialDelaySeconds | default 30 }}
-    periodSeconds: {{ $probes.periodSeconds | default 10 }}
-    timeoutSeconds: {{ $probes.timeoutSeconds | default 5 }}
-    failureThreshold: {{ $probes.failureThreshold | default 3 }}
+      port: {{ $probes.livenessPort | default $defaultPort }}
+    initialDelaySeconds: {{ $livenessDelay }}
+    periodSeconds: {{ $probes.livenessPeriodSeconds | default ($probes.periodSeconds | default 10) }}
+    timeoutSeconds: {{ $probes.livenessTimeoutSeconds | default ($probes.timeoutSeconds | default 5) }}
+    failureThreshold: {{ $probes.livenessFailureThreshold | default ($probes.failureThreshold | default 3) }}
   readinessProbe:
     httpGet:
       path: {{ $probes.readiness | default $probeDefaults.readiness }}
-      port: {{ $svc.port | default 8080 }}
-    initialDelaySeconds: {{ $probes.initialDelaySeconds | default 10 }}
-    periodSeconds: {{ $probes.periodSeconds | default 5 }}
-    timeoutSeconds: {{ $probes.timeoutSeconds | default 3 }}
-    failureThreshold: {{ $probes.failureThreshold | default 3 }}
+      port: {{ $probes.readinessPort | default $defaultPort }}
+    initialDelaySeconds: {{ $readinessDelay }}
+    periodSeconds: {{ $probes.readinessPeriodSeconds | default ($probes.periodSeconds | default 5) }}
+    timeoutSeconds: {{ $probes.readinessTimeoutSeconds | default ($probes.timeoutSeconds | default 3) }}
+    failureThreshold: {{ $probes.readinessFailureThreshold | default ($probes.failureThreshold | default 3) }}
   startupProbe:
     httpGet:
       path: {{ $probes.startup | default $probeDefaults.startup }}
-      port: {{ $svc.port | default 8080 }}
-    initialDelaySeconds: {{ $probes.initialDelaySeconds | default 10 }}
-    periodSeconds: {{ $probes.periodSeconds | default 5 }}
+      port: {{ $probes.startupPort | default $defaultPort }}
+    initialDelaySeconds: {{ $startupDelay }}
+    periodSeconds: {{ $probes.startupPeriodSeconds | default ($probes.periodSeconds | default 5) }}
     failureThreshold: {{ $probes.startupFailureThreshold | default 30 }}
   {{- end }}
 {{- end }}
