@@ -61,6 +61,8 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: metadata.namespace
+            - name: OPENWORKFLOW_OPERATOR_WATCH_NAMESPACES
+              value: {{ if .Values.watchNamespaces }}{{ join "," .Values.watchNamespaces | quote }}{{ else }}{{ .Release.Namespace | quote }}{{ end }}
             - name: OPENWORKFLOW_OPERATOR_REQUIRE_IMAGE_DIGESTS
               value: {{ .Values.requireImageDigests | quote }}
           livenessProbe:
