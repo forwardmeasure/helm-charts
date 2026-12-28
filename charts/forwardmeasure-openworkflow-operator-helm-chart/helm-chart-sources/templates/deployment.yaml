@@ -65,6 +65,20 @@ spec:
               value: {{ if .Values.watchNamespaces }}{{ join "," .Values.watchNamespaces | quote }}{{ else }}{{ .Release.Namespace | quote }}{{ end }}
             - name: OPENWORKFLOW_OPERATOR_REQUIRE_IMAGE_DIGESTS
               value: {{ .Values.requireImageDigests | quote }}
+            - name: OPENWORKFLOW_OPERATOR_REQUIRE_ALLOWLISTS
+              value: {{ .Values.requireAllowlists | quote }}
+            {{- if .Values.allowedImagePrefixes }}
+            - name: OPENWORKFLOW_OPERATOR_ALLOWED_IMAGE_PREFIXES
+              value: {{ join "," .Values.allowedImagePrefixes | quote }}
+            {{- end }}
+            {{- if .Values.allowedServiceAccounts }}
+            - name: OPENWORKFLOW_OPERATOR_ALLOWED_SERVICE_ACCOUNTS
+              value: {{ join "," .Values.allowedServiceAccounts | quote }}
+            {{- end }}
+            {{- if .Values.allowedSecretNames }}
+            - name: OPENWORKFLOW_OPERATOR_ALLOWED_SECRET_NAMES
+              value: {{ join "," .Values.allowedSecretNames | quote }}
+            {{- end }}
           livenessProbe:
             httpGet:
               path: /q/health/live
