@@ -629,8 +629,8 @@ Usage: include "java-microservice.initContainers" (dict "service" . "root" $)
 {{- $root := .root -}}
 {{- $liquibaseEnabled := include "java-microservice.liquibaseWaitEnabled" (dict "service" $svc "root" $root) -}}
 {{- $hasCustomInit := and $svc.initContainers (gt (len $svc.initContainers) 0) -}}
-{{- $isFiniteJobMode := has ($svc.deploymentMode | default "knative") (list "scaledJob" "job" "cronJob") -}}
-{{- $cloudSqlProxyAsNativeSidecar := and $isFiniteJobMode $svc.cloudSqlProxy $svc.cloudSqlProxy.enabled -}}
+{{- $isNativeSidecarMode := has ($svc.deploymentMode | default "knative") (list "deployment" "scaledJob" "job" "cronJob") -}}
+{{- $cloudSqlProxyAsNativeSidecar := and $isNativeSidecarMode $svc.cloudSqlProxy $svc.cloudSqlProxy.enabled -}}
 {{- if or (eq $liquibaseEnabled "true") $hasCustomInit $cloudSqlProxyAsNativeSidecar }}
 initContainers:
   {{- if $cloudSqlProxyAsNativeSidecar }}
@@ -1057,28 +1057,35 @@ Usage: include "java-microservice.mainContainer" (dict "service" . "root" $)
     {{- $containerSecurityContext | nindent 4 }}
   {{- end }}
   {{- if eq (include "java-microservice.probesEnabled" (dict "service" $svc "root" $root)) "true" }}
+  {{- $defaultPort := $svc.port | default 8080 }}
+  {{- $livenessDelay := 30 }}
+  {{- if hasKey $probes "livenessInitialDelaySeconds" }}{{- $livenessDelay = $probes.livenessInitialDelaySeconds }}{{- else if hasKey $probes "initialDelaySeconds" }}{{- $livenessDelay = $probes.initialDelaySeconds }}{{- end }}
+  {{- $readinessDelay := 10 }}
+  {{- if hasKey $probes "readinessInitialDelaySeconds" }}{{- $readinessDelay = $probes.readinessInitialDelaySeconds }}{{- else if hasKey $probes "initialDelaySeconds" }}{{- $readinessDelay = $probes.initialDelaySeconds }}{{- end }}
+  {{- $startupDelay := 10 }}
+  {{- if hasKey $probes "startupInitialDelaySeconds" }}{{- $startupDelay = $probes.startupInitialDelaySeconds }}{{- else if hasKey $probes "initialDelaySeconds" }}{{- $startupDelay = $probes.initialDelaySeconds }}{{- end }}
   livenessProbe:
     httpGet:
       path: {{ $probes.liveness | default $probeDefaults.liveness }}
-      port: {{ $svc.port | default 8080 }}
-    initialDelaySeconds: {{ $probes.initialDelaySeconds | default 30 }}
-    periodSeconds: {{ $probes.periodSeconds | default 10 }}
-    timeoutSeconds: {{ $probes.timeoutSeconds | default 5 }}
-    failureThreshold: {{ $probes.failureThreshold | default 3 }}
+      port: {{ $probes.livenessPort | default $defaultPort }}
+    initialDelaySeconds: {{ $livenessDelay }}
+    periodSeconds: {{ $probes.livenessPeriodSeconds | default ($probes.periodSeconds | default 10) }}
+    timeoutSeconds: {{ $probes.livenessTimeoutSeconds | default ($probes.timeoutSeconds | default 5) }}
+    failureThreshold: {{ $probes.livenessFailureThreshold | default ($probes.failureThreshold | default 3) }}
   readinessProbe:
     httpGet:
       path: {{ $probes.readiness | default $probeDefaults.readiness }}
-      port: {{ $svc.port | default 8080 }}
-    initialDelaySeconds: {{ $probes.initialDelaySeconds | default 10 }}
-    periodSeconds: {{ $probes.periodSeconds | default 5 }}
-    timeoutSeconds: {{ $probes.timeoutSeconds | default 3 }}
-    failureThreshold: {{ $probes.failureThreshold | default 3 }}
+      port: {{ $probes.readinessPort | default $defaultPort }}
+    initialDelaySeconds: {{ $readinessDelay }}
+    periodSeconds: {{ $probes.readinessPeriodSeconds | default ($probes.periodSeconds | default 5) }}
+    timeoutSeconds: {{ $probes.readinessTimeoutSeconds | default ($probes.timeoutSeconds | default 3) }}
+    failureThreshold: {{ $probes.readinessFailureThreshold | default ($probes.failureThreshold | default 3) }}
   startupProbe:
     httpGet:
       path: {{ $probes.startup | default $probeDefaults.startup }}
-      port: {{ $svc.port | default 8080 }}
-    initialDelaySeconds: {{ $probes.initialDelaySeconds | default 10 }}
-    periodSeconds: {{ $probes.periodSeconds | default 5 }}
+      port: {{ $probes.startupPort | default $defaultPort }}
+    initialDelaySeconds: {{ $startupDelay }}
+    periodSeconds: {{ $probes.startupPeriodSeconds | default ($probes.periodSeconds | default 5) }}
     failureThreshold: {{ $probes.startupFailureThreshold | default 30 }}
   {{- end }}
 {{- end }}
@@ -1092,7 +1099,7 @@ Usage: include "java-microservice.cloudSqlProxySidecar" (dict "service" . "root"
 {{- $svc := .service -}}
 {{- $root := .root -}}
 {{- $deploymentMode := $svc.deploymentMode | default "knative" -}}
-{{- if and (not (has $deploymentMode (list "scaledJob" "job" "cronJob"))) $svc.cloudSqlProxy $svc.cloudSqlProxy.enabled }}
+{{- if and (not (has $deploymentMode (list "deployment" "scaledJob" "job" "cronJob"))) $svc.cloudSqlProxy $svc.cloudSqlProxy.enabled }}
 {{- $proxy := $root.Values.cloudSqlProxy }}
 - name: cloud-sql-proxy
   image: {{ include "java-microservice.cloudSqlProxyImageRef" $proxy }}

@@ -189,13 +189,45 @@ securityContext: {}
 #       podAntiAffinity:
 #         enabled: true
 #
-# NetworkPolicy is deliberately NOT included here. The old openworkflow-studio
-# chart's own NetworkPolicy was functionally close to a no-op (its ingress
-# rule was `from: - podSelector: {}`, which matches every pod in the
-# namespace — i.e. it didn't meaningfully restrict ingress at all) and is not
-# being ported as-is. A real NetworkPolicy needs actual ingress source
-# restrictions (e.g. only from the gateway/mesh) — that's a separate,
-# deliberately deferred design task, not a quick port.
+# topologySpreadConstraints: opt-in per-service pass-through of Kubernetes'
+# native PodSpec.topologySpreadConstraints (deploymentMode: deployment only;
+# unset by default). Use to spread long-lived replicas across availability zones
+# (topology.kubernetes.io/zone) and nodes (kubernetes.io/hostname).
+#   services:
+#     my-engine:
+#       topologySpreadConstraints:
+#         - maxSkew: 1
+#           topologyKey: topology.kubernetes.io/zone
+#           whenUnsatisfiable: ScheduleAnyway
+#           labelSelector:
+#             matchLabels:
+#               app.kubernetes.io/component: my-engine
+#
+# networkPolicy: opt-in per-service NetworkPolicy (deploymentMode: deployment
+# only; off by default). Scopes podSelector to this service's own Deployment
+# selector labels and passes explicit ingress/egress rules through verbatim,
+# e.g. restricting Pekko Artery (25520) and Management (8558) ports to peer
+# pods while allowing HTTP (8080) from callers.
+#   services:
+#     my-engine:
+#       networkPolicy:
+#         enabled: true
+#         policyTypes: [Ingress]
+#         ingress:
+#           - ports: [{protocol: TCP, port: 8080}]
+#           - from:
+#               - podSelector:
+#                   matchLabels:
+#                     app.kubernetes.io/component: my-engine
+#             ports:
+#               - {protocol: TCP, port: 25520}
+#               - {protocol: TCP, port: 8558}
+#
+# probes.{livenessPort,readinessPort,startupPort}: optional per-probe HTTP port
+# overrides (default: service.port / 8080) for workloads that expose management
+# probes on a dedicated port (e.g. Pekko Management on 8558). Per-probe timing
+# overrides ({liveness,readiness,startup}{InitialDelaySeconds,PeriodSeconds,
+# TimeoutSeconds,FailureThreshold}) fall back to the shared probes.* values.
 # ------------------------------------------------------------------------------
 podDisruptionBudget:
   enabled: false

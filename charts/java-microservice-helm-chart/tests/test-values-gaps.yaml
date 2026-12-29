@@ -228,3 +228,66 @@ services:
       limits:
         cpu: 500m
         memory: 512Mi
+
+  # Gap 10 — topologySpreadConstraints, per-probe ports, and opt-in NetworkPolicy
+  # (Pekko Kubernetes-native engine hardening). Sibling services without these
+  # fields must render none of them.
+  pekko-hardened-fixture:
+    enabled: true
+    deploymentMode: deployment
+    port: 8080
+    extraPorts:
+      - name: artery
+        containerPort: 25520
+      - name: management
+        containerPort: 8558
+    probes:
+      startup: /ready
+      startupPort: 8558
+      startupInitialDelaySeconds: 0
+      startupPeriodSeconds: 5
+      startupFailureThreshold: 36
+      liveness: /alive
+      livenessPort: 8558
+      readiness: /q/health/ready
+      readinessPort: 8080
+    topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: topology.kubernetes.io/zone
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/component: pekko-hardened-fixture
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/component: pekko-hardened-fixture
+    networkPolicy:
+      enabled: true
+      policyTypes:
+        - Ingress
+      ingress:
+        - ports:
+            - protocol: TCP
+              port: 8080
+        - from:
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/component: pekko-hardened-fixture
+          ports:
+            - protocol: TCP
+              port: 25520
+            - protocol: TCP
+              port: 8558
+    image:
+      repository: example/pekko-hardened-fixture
+      tag: test
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi

@@ -12,6 +12,10 @@ serviceAccount:
 watchNamespaces: []
 leaseName: openworkflow-operator-leader
 requireImageDigests: true
+requireAllowlists: true
+allowedImagePrefixes: []
+allowedServiceAccounts: []
+allowedSecretNames: []
 healthPort: 8080
 resources:
   requests:
