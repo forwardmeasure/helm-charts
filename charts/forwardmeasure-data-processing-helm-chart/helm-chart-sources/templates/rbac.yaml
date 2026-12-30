@@ -22,6 +22,10 @@ rules:
   - apiGroups: [""]
     resources: ["configmaps", "events", "pods"]
     verbs: ["create", "delete", "get", "list", "patch", "update", "watch"]
+  # The headless Service a Spark run's driver (its Job pod) is reached through.
+  - apiGroups: [""]
+    resources: ["services"]
+    verbs: ["create", "delete", "get", "list", "patch", "update", "watch"]
   - apiGroups: ["coordination.k8s.io"]
     resources: ["leases"]
     verbs: ["get", "create", "update", "patch", "delete"]
@@ -55,6 +59,14 @@ rules:
   - apiGroups: ["fdp.forwardmeasure.com"]
     resources: ["datapipelines", "datapipelines/status"]
     verbs: ["create", "delete", "get", "list", "patch", "update", "watch"]
+  # Reads the finished runner pod's termination message: the run outcome; and, when the outcome is
+  # larger than a termination message holds, its marked line in the runner's log.
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+  - apiGroups: [""]
+    resources: ["pods/log"]
+    verbs: ["get"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding

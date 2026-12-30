@@ -40,6 +40,8 @@ operator:
       cpu: 500m
       memory: 512Mi
   healthPort: 8080
+  # Whether a DataPipeline's tenant must match its namespace's tenant label.
+  enforceNamespaceTenant: true
   probes:
     startupPath: /q/health/started
     readinessPath: /q/health/ready
@@ -89,12 +91,19 @@ launcher:
     usernameKey: DB_USERNAME
     passwordKey: DB_PASSWORD
   # Durable DataPipeline CR dispatcher loop (maps to fdp.dispatch.*).
+  planner:
+    # AUTO runs whose declared input (config.input.size_bytes) reaches this go to Spark; 1 GiB.
+    sparkThresholdBytes: 1073741824
   dispatch:
     enabled: false
     namespace: "" # Defaults to .Release.Namespace when enabled
     runnerImage: "" # Defaults to pinned fdp.flinkRunnerImage
+    sparkRunnerImage: "" # Defaults to pinned fdp.sparkRunnerImage
     pollInterval: PT2S
     batchSize: 20
+    # How many of a finished runner's last log lines are searched for its outcome, when the outcome
+    # is larger than a termination message holds (4 KB).
+    outcomeLogLines: 2000
   probes:
     readinessPath: /q/health/ready
     livenessPath: /q/health/live
@@ -139,12 +148,24 @@ runners:
     create: true
     name: ""
     annotations: {}
+  # Where the runner jar is inside the runner images (both families build it there).
+  jarUri: local:///opt/fdp/fdp-runner.jar
   flink:
     enabled: true
     # Custom or upstream Flink 2.2 runner image executed by FlinkDeployment / Job.
     image: docker.io/forwardmeasure/fdp-flink-runner:0.1.0-SNAPSHOT
     digest: ""
     version: v2_2
+    # A continuous run's FlinkDeployment, where its DataPipeline does not size it.
+    deployment:
+      jobManager:
+        memory: 1024m
+        cpu: 1
+      taskManager:
+        memory: 2048m
+        cpu: 1
+      upgradeMode: last-state
+      checkpointInterval: PT30S
   spark:
     # Enable when dispatching batch/structured-streaming pipelines to custom Spark 4.2 images on Kubernetes.
     enabled: false
@@ -153,6 +174,10 @@ runners:
     executorImage: "" # Defaults to runners.spark.image when empty
     executorDigest: "" # Defaults to runners.spark.digest when empty
     master: k8s://https://kubernetes.default.svc
+    # Each executor of a dispatched Spark run; a run asks for ceil(parallelism / cores) executors.
+    executor:
+      cores: 2
+      memory: 4g
     # Grants namespace-scoped driver permissions to manage executor pods/services/configmaps.
     rbac:
       create: true
@@ -163,6 +188,30 @@ runners:
       sslEnabled: false
       existingSecret: ""
     extraConfig: {}
+
+# Named locations (design 3.5): read-only volumes the operator mounts, at their paths, in every
+# pod a run starts (the bounded run's Job pod, Spark executors, Flink job and task managers).
+# Each: {name, path, tenants: ["*" or tenant ids], volume: <one Kubernetes volume source>}, e.g.
+#   - name: platform
+#     path: /opt/fdp/locations/platform
+#     tenants: ["*"]
+#     volume: {persistentVolumeClaim: {claimName: fdp-platform-packs, readOnly: true}}
+locations: []
+# The credentials a run's sinks name as secret://<folder>/<key>. For each folder, the Secret
+# <namePrefix><tenant id>-<folder> is mounted read-only at <mountPath>/<folder> in every pod of that
+# tenant's runs, and of no other tenant's; the runner is given mountPath as FDP_SECRETS_DIR. A Secret
+# that does not exist is mounted empty. namePrefix and mountPath are required when folders are set.
+runSecrets:
+  namePrefix: ""
+  mountPath: ""
+  folders: []
+# Object-store prefixes ReadWithLayout may read (gs:// or s3://, each ending in '/'; may hold {tenant}).
+inputPrefixes: []
+
+# The DataPipeline CRD (templates/crd-datapipelines.yaml). Exactly one release in a cluster installs it;
+# Helm upgrades it with the release and keeps it when the release is uninstalled.
+crds:
+  install: true
 
 # Read-only ClusterRole for CRD discovery (never grants cluster-wide writes).
 rbac:
