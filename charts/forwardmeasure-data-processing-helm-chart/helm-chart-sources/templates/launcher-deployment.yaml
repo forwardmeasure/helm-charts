@@ -81,6 +81,8 @@ spec:
                   name: {{ .Values.launcher.database.existingSecret }}
                   key: {{ .Values.launcher.database.passwordKey }}
             {{- end }}
+            - name: FDP_PLANNER_SPARK_THRESHOLD_BYTES
+              value: {{ int64 (dig "planner" "sparkThresholdBytes" 1073741824 .Values.launcher) | toString | quote }}
             {{- if .Values.launcher.dispatch }}
             - name: FDP_DISPATCH_ENABLED
               value: {{ .Values.launcher.dispatch.enabled | quote }}
@@ -89,10 +91,16 @@ spec:
               value: {{ default .Release.Namespace .Values.launcher.dispatch.namespace | quote }}
             - name: FDP_DISPATCH_RUNNER_IMAGE
               value: {{ default (include "fdp.flinkRunnerImage" .) .Values.launcher.dispatch.runnerImage | quote }}
+            - name: FDP_DISPATCH_JAR_URI
+              value: {{ required "runners.jarUri is required" .Values.runners.jarUri | quote }}
+            - name: FDP_DISPATCH_SPARK_RUNNER_IMAGE
+              value: {{ default (include "fdp.sparkRunnerImage" .) .Values.launcher.dispatch.sparkRunnerImage | quote }}
             - name: FDP_DISPATCH_POLL_INTERVAL
               value: {{ default "PT2S" .Values.launcher.dispatch.pollInterval | quote }}
             - name: FDP_DISPATCH_BATCH_SIZE
               value: {{ default 20 .Values.launcher.dispatch.batchSize | quote }}
+            - name: FDP_DISPATCH_OUTCOME_LOG_LINES
+              value: {{ required "launcher.dispatch.outcomeLogLines is required" .Values.launcher.dispatch.outcomeLogLines | toString | quote }}
             {{- end }}
             {{- end }}
             {{- range $k, $v := .Values.launcher.env }}

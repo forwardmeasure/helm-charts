@@ -50,23 +50,60 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: metadata.namespace
+            - name: FDP_HEALTH_PORT
+              value: {{ required "operator.healthPort is required" .Values.operator.healthPort | toString | quote }}
+            - name: FDP_ENFORCE_NAMESPACE_TENANT
+              value: {{ .Values.operator.enforceNamespaceTenant | toString | quote }}
             - name: FDP_WATCHED_NAMESPACES
               value: {{ default .Release.Namespace .Values.operator.watchedNamespaces | quote }}
+            - name: FDP_RUNNER_JAR_URI
+              value: {{ required "runners.jarUri is required" .Values.runners.jarUri | quote }}
             - name: FDP_RUNNER_SERVICE_ACCOUNT
               value: {{ include "fdp.runnerServiceAccountName" . | quote }}
             - name: FDP_PULSAR_SERVICE_URL
-              value: {{ .Values.pulsar.serviceUrl | quote }}
+              value: {{ required "pulsar.serviceUrl is required" .Values.pulsar.serviceUrl | quote }}
             - name: FDP_PULSAR_ADMIN_URL
               value: {{ .Values.pulsar.adminUrl | quote }}
             {{- if .Values.kafka.enabled }}
             - name: FDP_KAFKA_BOOTSTRAP_SERVERS
               value: {{ .Values.kafka.bootstrapServers | quote }}
             {{- end }}
-            {{- if .Values.runners.flink.enabled }}
             - name: FDP_FLINK_RUNNER_IMAGE
               value: {{ include "fdp.flinkRunnerImage" . | quote }}
             - name: FDP_FLINK_VERSION
-              value: {{ .Values.runners.flink.version | quote }}
+              value: {{ required "runners.flink.version is required" .Values.runners.flink.version | quote }}
+            {{- with .Values.runners.flink.deployment }}
+            # A continuous run's FlinkDeployment, where its DataPipeline does not size it.
+            - name: FDP_RUNNER_JOB_MANAGER_MEMORY
+              value: {{ required "runners.flink.deployment.jobManager.memory is required" .jobManager.memory | quote }}
+            - name: FDP_RUNNER_JOB_MANAGER_CPU
+              value: {{ required "runners.flink.deployment.jobManager.cpu is required" .jobManager.cpu | toString | quote }}
+            - name: FDP_RUNNER_TASK_MANAGER_MEMORY
+              value: {{ required "runners.flink.deployment.taskManager.memory is required" .taskManager.memory | quote }}
+            - name: FDP_RUNNER_TASK_MANAGER_CPU
+              value: {{ required "runners.flink.deployment.taskManager.cpu is required" .taskManager.cpu | toString | quote }}
+            - name: FDP_RUNNER_UPGRADE_MODE
+              value: {{ required "runners.flink.deployment.upgradeMode is required" .upgradeMode | quote }}
+            - name: FDP_RUNNER_CHECKPOINT_INTERVAL
+              value: {{ required "runners.flink.deployment.checkpointInterval is required" .checkpointInterval | quote }}
+            {{- end }}
+            {{- with .Values.locations }}
+            # Named locations (design 3.5), mounted read-only in every pod a run starts.
+            - name: FDP_RUN_LOCATIONS
+              value: {{ toJson . | quote }}
+            {{- end }}
+            {{- with .Values.runSecrets.folders }}
+            # Each tenant's run credentials, mounted only in the pods of that tenant's runs.
+            - name: FDP_RUN_SECRET_FOLDERS
+              value: {{ join "," . | quote }}
+            - name: FDP_RUN_SECRET_PREFIX
+              value: {{ required "runSecrets.namePrefix is required when runSecrets.folders are set" $.Values.runSecrets.namePrefix | quote }}
+            - name: FDP_RUN_SECRETS_DIR
+              value: {{ required "runSecrets.mountPath is required when runSecrets.folders are set" $.Values.runSecrets.mountPath | quote }}
+            {{- end }}
+            {{- with .Values.inputPrefixes }}
+            - name: FDP_INPUT_PREFIXES
+              value: {{ join "," . | quote }}
             {{- end }}
             {{- if .Values.runners.spark.enabled }}
             - name: FDP_SPARK_ENABLED
@@ -77,6 +114,10 @@ spec:
               value: {{ include "fdp.sparkExecutorImage" . | quote }}
             - name: FDP_SPARK_MASTER
               value: {{ .Values.runners.spark.master | quote }}
+            - name: FDP_SPARK_EXECUTOR_CORES
+              value: {{ .Values.runners.spark.executor.cores | toString | quote }}
+            - name: FDP_SPARK_EXECUTOR_MEMORY
+              value: {{ .Values.runners.spark.executor.memory | quote }}
             {{- if .Values.runners.spark.s3.enabled }}
             - name: FDP_SPARK_S3_ENDPOINT
               value: {{ .Values.runners.spark.s3.endpoint | quote }}

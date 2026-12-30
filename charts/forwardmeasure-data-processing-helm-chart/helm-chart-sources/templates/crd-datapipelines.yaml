@@ -1,9 +1,21 @@
+{{- /*
+The DataPipeline CRD is a template, not a file in crds/: Helm installs crds/ only on a release's
+first install and never upgrades it, so a changed schema would never reach a cluster. One release
+of this chart owns the CRD (crds.install); a cluster whose CRD an earlier crds/ install created
+has it adopted before the upgrade (the release's presync hook in forwardmeasure-data-processing's
+helmfile).
+*/ -}}
+{{- if .Values.crds.install }}
 apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   name: datapipelines.fdp.forwardmeasure.com
+  labels:
+    {{- include "fdp.labels" . | nindent 4 }}
   annotations:
     app.kubernetes.io/part-of: forwardmeasure-data-processing
+    # Uninstalling the release keeps the CRD, and with it every DataPipeline in the cluster.
+    helm.sh/resource-policy: keep
 spec:
   group: fdp.forwardmeasure.com
   names:
@@ -27,6 +39,9 @@ spec:
         - name: Mode
           type: string
           jsonPath: .spec.executionMode
+        - name: Requested
+          type: string
+          jsonPath: .spec.requestedBackend
         - name: Backend
           type: string
           jsonPath: .status.loweringBackend
@@ -54,10 +69,34 @@ spec:
                 - tenantId
                 - pipelineYaml
               properties:
+                runId:
+                  type: string
+                  description: Launcher run id this resource executes (absent for hand-written resources).
+                pipelineName:
+                  type: string
+                  description: Pipeline name; part of the spec digest the runner re-checks.
                 tenantId:
                   type: string
                   minLength: 1
                   description: Owning tenant identifier.
+                requestedBackend:
+                  type: string
+                  enum:
+                    - AUTO
+                    - FLINK
+                    - SPARK
+                  default: AUTO
+                  description: >-
+                    Runner the pipeline asked for (fdp-api Backend). Part of the spec digest unless AUTO.
+                loweringBackend:
+                  type: string
+                  enum:
+                    - beam-flink-2.2
+                    - flink-2.2-cep
+                    - beam-spark-4.2
+                  description: >-
+                    Runner the launcher resolved for the run at admission; the operator and the runner
+                    run it there. Absent for hand-written resources, which the operator resolves itself.
                 executionMode:
                   type: string
                   enum:
@@ -81,6 +120,37 @@ spec:
                 imageRef:
                   type: string
                   description: Custom runner container image reference (Flink or Spark).
+                jarUri:
+                  type: string
+                  description: Runner jar URI inside the image (FlinkDeployment jobs).
+                entryClass:
+                  type: string
+                  description: Runner main class (Flink or Spark runner main).
+                expectedDigest:
+                  type: string
+                  description: Spec digest recorded at admission; the runner refuses a drifted plan.
+                resolvedSchemasJson:
+                  type: string
+                  description: Schemas pinned at admission, as JSON.
+                checkpointDir:
+                  type: string
+                  description: Checkpoint directory for CONTINUOUS runs.
+                jobManagerMemory:
+                  type: string
+                  default: 1024m
+                  description: Flink JobManager memory for CONTINUOUS runs.
+                taskManagerMemory:
+                  type: string
+                  default: 2048m
+                  description: Flink TaskManager memory for CONTINUOUS runs.
+                upgradeMode:
+                  type: string
+                  default: last-state
+                  description: FlinkDeployment upgrade mode for CONTINUOUS runs.
+                includeOffendingValue:
+                  type: boolean
+                  default: false
+                  description: Whether error records carry the offending value.
                 dlqOutput:
                   type: string
                   minLength: 1
@@ -106,6 +176,22 @@ spec:
                 observedDigest:
                   type: string
                   description: Canonical SHA-256 digest of the last reconciled spec.
+                deploymentRevision:
+                  type: string
+                  description: Digest of everything applied to the workload; a change re-applies it.
+                observedGeneration:
+                  type: integer
+                  format: int64
+                  description: metadata.generation last reconciled.
+                childUid:
+                  type: string
+                  description: UID of the reconciled workload.
+                externalJobId:
+                  type: string
+                  description: Runner job id reported by the workload.
+                lastTransitionAt:
+                  type: string
+                  description: When the phase last changed (ISO-8601).
                 targetKind:
                   type: string
                   description: Reconciled workload kind (Job or FlinkDeployment).
@@ -118,3 +204,4 @@ spec:
                 message:
                   type: string
                   description: Human-readable status or validation failure message.
+{{- end }}
